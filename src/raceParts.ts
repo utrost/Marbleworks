@@ -38,10 +38,46 @@ export function racePart(c: ReturnType<typeof tooling>, p: Piece, h: Numbers) {
       [x, y, at],
     )
   }
-  const walls = [
-    strip(0, length, -bottom, 0, z - half - t, width + 2 * t),
-    ...[z - half - t, z + half].map((at) => strip(0, length, -t, d * 0.83, at, t)),
-  ]
+  // Keep the two-lane port faces unchanged while opening space for branching routes.
+  const pegPitch = maze ? inner + q.peg + 3 * t : 0
+  const chamber = maze ? Math.max(half, 1.5 * pegPitch + q.peg / 2 + t) : half
+  function deck(points: [number, number][], low: number, high: number) {
+    // Extrude the plan footprint, then shear it onto the same plane as the race lanes.
+    const prism = c.keep(c.api.Manifold.extrude([points], high - low))
+    return c.keep(
+      prism.warp((v) => {
+        const along = v[0],
+          across = v[1],
+          up = v[2]
+        v[1] = floor(along) + low + up
+        v[2] = z - across
+      }),
+    )
+  }
+  function mazeDeck() {
+    const lead = q.rowPitch / 2
+    const edge: [number, number][] = [
+      [0, half],
+      [lead, chamber],
+      [length - lead, chamber],
+      [length, half],
+    ]
+    const opposite = (points: [number, number][]) =>
+      points.map(([x, v]): [number, number] => [x, -v])
+    const outer = edge.map(([x, v]): [number, number] => [x, v + t])
+    const side = [...outer.slice().reverse(), ...edge]
+    return [
+      deck([...opposite(outer), ...outer.slice().reverse()], -bottom, 0),
+      deck(side, -t, d * 0.83),
+      deck(opposite(side).reverse(), -t, d * 0.83),
+    ]
+  }
+  const walls = maze
+    ? mazeDeck()
+    : [
+        strip(0, length, -bottom, 0, z - half - t, width + 2 * t),
+        ...[z - half - t, z + half].map((at) => strip(0, length, -t, d * 0.83, at, t)),
+      ]
   const cuts: Manifold[] = []
   const mid = length / 2
   const anchor: V3 = [mid, floor(mid) - bottom + t, z]
@@ -83,23 +119,48 @@ export function racePart(c: ReturnType<typeof tooling>, p: Piece, h: Numbers) {
     const sx = Math.max(t + d / 2 + 1, x - d / 2 - finger / 2 - 2)
     spawn = [sx, floor(sx), z]
   } else if (maze) {
+    if (Math.hypot(q.rowPitch, pegPitch / 2) < inner + q.peg)
+      throw Error('Increase row spacing to leave marble clearance between adjacent peg rows.')
     const stem = q.peg * 0.32
-    for (let i = 0; i < q.rows; i++) {
-      const x = (i + 1) * q.rowPitch
-      const side = i % 2 === q.pattern ? 1 : -1
-      const at = z + side * (lanes / 2 + Math.min(inner / 2 - q.peg / 2 - 0.8, d * 0.33))
+    for (let row = 0; row < q.rows; row++) {
+      const x = (row + 1) * q.rowPitch
+      const side = row % 2 === q.pattern ? -1 : 1
+      const shift = (side * pegPitch) / 4
       const y = floor(x),
         seat = y + (slope * q.peg) / 2 + 0.12
       const depth = 3.4
-      cuts.push(upright(x, y - depth - gap, at, stem + gap, depth + gap + q.peg))
-      extras.push({
-        label: 'Removable peg ' + (i + 1),
-        printFace: 'top',
-        solid: c.union(
-          upright(x, y - depth, at, stem, seat - y + depth + 0.3),
-          upright(x, seat, at, q.peg / 2, d * 0.78),
+      for (let col = -1; col <= 1; col++) {
+        const at = z + shift + col * pegPitch
+        cuts.push(upright(x, y - depth - gap, at, stem + gap, depth + gap + q.peg))
+        extras.push({
+          label: 'Removable peg ' + (row * 3 + col + 2),
+          printFace: 'top',
+          componentKey: JSON.stringify(['maze-peg', q.peg, q.slope, d]),
+          solid: c.union(
+            upright(x, y - depth, at, stem, seat - y + depth + 0.3),
+            upright(x, seat, at, q.peg / 2, d * 0.78),
+          ),
+        })
+      }
+      // A slanting fence guides the outside approach toward a gap between pegs.
+      const outerPeg = z + shift - side * pegPitch
+      const fenceStart = x - q.rowPitch * 0.45
+      walls.push(
+        c.keep(
+          c
+            .union(
+              upright(
+                fenceStart,
+                floor(fenceStart) - t,
+                z - side * (chamber + t / 2),
+                t / 2,
+                d * 0.78 + t,
+              ),
+              upright(x, y - t, outerPeg - side * (q.peg / 2 + t), t / 2, d * 0.78 + t),
+            )
+            .hull(),
         ),
-      })
+      )
     }
   } else {
     const px = length * 0.55,

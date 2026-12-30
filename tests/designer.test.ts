@@ -17,6 +17,7 @@ import {
   example,
   raceExample,
   valleyExample,
+  rowExample,
   pegRaceExample,
   stuntExample,
   boardSlots,
@@ -441,10 +442,18 @@ test('Grand Prix releases a pair from a closed gate and latches either finish la
       let f = sim.step(),
         latched = 0
       assert.equal(f.following.length, 1)
+      const deviations = [0, 0]
       while (f.time < 5 && f.status === 'Rolling') {
         if (f.time < 0.25) {
           assert.equal(f.angles[gate.id], 0)
           assert.ok(Math.max(f.point[0], f.following[0][0]) < gate.x + gate.shape.length * 0.58)
+        }
+        for (const [i, v] of [f.point, f.following[0]].entries()) {
+          if (v[0] > maze.x && v[0] < flag.x)
+            deviations[i] = Math.max(
+              deviations[i],
+              Math.abs(v[2] - maze.shape.offset - ((i ? 1 : -1) * maze.shape.lanes) / 2),
+            )
         }
         if (f.angles[flag.id + '.pin'] > 0) {
           if (latched) assert.equal(f.angles[flag.id], latched)
@@ -452,6 +461,7 @@ test('Grand Prix releases a pair from a closed gate and latches either finish la
         }
         f = sim.step()
       }
+      assert.ok(deviations.every((d) => d > 8))
       assert.equal(
         f.status,
         (pattern ? 'Front' : 'Rear') + ' lane wins · Amber · At finish / Blue · At finish',
@@ -602,8 +612,8 @@ test('universal straight swaps physical feet, keeps a single print and rolls acr
   const short = { ...one, shape: { ...one.shape, length: 40 } }
   const small = generate(api, short, p.settings)
   assert.ok(small.stations!.every((s) => s.compact))
-  assert.equal(small.parts!.filter((g) => g.label === 'Compact twin carrier').length, 1)
-  assert.equal(small.parts!.filter((g) => g.label?.startsWith('Twin carrier riser')).length, 2)
+  assert.equal(small.parts!.filter((g) => g.label === 'Twin-seat wall base').length, 1)
+  assert.equal(small.parts!.filter((g) => g.label?.startsWith('Row foot')).length, 2)
   const old = valleyExample()
   delete old.settings.feet
   const loaded = readProject(old)
@@ -773,4 +783,116 @@ test('D2 installation addresses use its own origin and survive switching wall sy
     aBase.map((s) => s.base.slots),
     bBase.map((s) => s.base.slots),
   )
+})
+
+test('all compact mounts share a base and clip, and export separately from functional parts', () => {
+  const p = blank()
+  const common = new Map<string, Float32Array>()
+  for (const kind of Object.keys(catalog) as Kind[]) {
+    const track = piece(kind, 300, 300)
+    p.pieces = [track]
+    const g = generate(api, track, p.settings)
+    for (const label of ['Universal grip clip', 'Twin-seat wall base']) {
+      const part = g.parts!.find((v) => v.label === label)!
+      const first = common.get(label)
+      if (first) assert.deepEqual(part.printGeometry!.vertices, first)
+      else common.set(label, part.printGeometry!.vertices)
+    }
+    const previous = generate(api, track, { ...p.settings, inlineFeet: 0 })
+    assert.ok(sizeOf(g)[1] < sizeOf(previous)[1], kind)
+    for (const mode of ['element', 'hardware'] as const) {
+      const output = makeExport(mode, p, { [track.id]: g }, track.id)
+      const plates = output.name.endsWith('.3mf')
+        ? [output.bytes]
+        : Object.values(unzipSync(output.bytes))
+      const names = plates.flatMap((b) =>
+        Array.from(
+          strFromU8(unzipSync(b)['3D/3dmodel.model']).matchAll(/<object [^>]+name="([^"]+)"/g),
+          (m) => m[1],
+        ),
+      )
+      assert.deepEqual(
+        names.sort(),
+        g
+          .parts!.filter((q) => Boolean(q.wallHardware) === (mode === 'hardware'))
+          .map((q) => q.label)
+          .sort(),
+      )
+    }
+  }
+})
+
+test('old raised feet reopen and convert without changing a straight’s length or incline', () => {
+  const old = feetExample()
+  delete old.settings.inlineFeet
+  const p = readProject(structuredClone(old))
+  assert.equal(p.settings.inlineFeet, 0)
+  assert.ok(
+    generate(api, p.pieces[0], p.settings).parts!.some((q) => q.label === 'Two-hook wall base'),
+  )
+  const converted = convertToFeet(p)
+  assert.deepEqual(converted.pieces, p.pieces)
+  assert.equal(converted.settings.inlineFeet, 1)
+  const workshop = feetExample(),
+    models = modelsFor(workshop)
+  const rows = workshop.pieces
+    .slice(0, 2)
+    .flatMap((a) => models[a.id].stations!.map((s) => s.base.slots[0][1]))
+  assert.equal(new Set(rows).size, 1)
+  const manifest = strFromU8(
+    unzipSync(makeExport('parts', workshop, models, '').bytes)['parts-list.txt'],
+  )
+  assert.match(manifest, /left seat · foot X/)
+  assert.match(manifest, /right seat · foot X/)
+})
+
+test('maze rows provide two clear passages and alternate across the chamber', () => {
+  const p = blank(),
+    track = piece('pegmaze', 300, 300)
+  for (const rows of [1, 3, 5]) {
+    track.shape.rows = rows
+    const g = generate(api, track, p.settings)
+    const pegs = g.parts!.filter((q) => q.label?.startsWith('Removable peg'))
+    assert.equal(pegs.length, 3 * rows)
+    let previous: number | undefined
+    for (let i = 0; i < rows; i++) {
+      const group = pegs.slice(3 * i, 3 * i + 3)
+      assert.ok(group.every((v) => Math.abs(v.min[0] - group[0].min[0]) < 0.001))
+      assert.ok(
+        group
+          .slice(1)
+          .every((v, j) => v.min[2] - group[j].max[2] >= p.settings.marble + p.settings.clearance),
+      )
+      const middle = (group[1].min[2] + group[1].max[2]) / 2 - track.shape.offset
+      if (previous !== undefined) assert.ok(previous * middle < 0)
+      previous = middle
+    }
+  }
+})
+
+test('four different elements transfer on a single horizontal slot row', async () => {
+  const p = rowExample(),
+    gs = modelsFor(p)
+  assert.deepEqual(
+    [...new Set(Object.values(gs).flatMap((g) => g.stations!.map((s) => s.base.slots[0][1])))],
+    [300],
+  )
+  assert.deepEqual(
+    intersecting(
+      api,
+      possibleOverlaps(p.pieces, gs),
+      p.pieces.map((a) => ({ ...a, g: gs[a.id] })),
+    ),
+    [],
+  )
+  for (const [i, a] of p.pieces.slice(1).entries())
+    assert.ok(aligned(p.pieces[i], gs[p.pieces[i].id], a, gs[a.id], false))
+  const sim = await simulate(p, gs)
+  try {
+    let f = sim.step()
+    while (f.status === 'Rolling' && f.time < 8) f = sim.step()
+    assert.equal(f.trays[0], p.pieces.at(-1)!.id)
+  } finally {
+    sim.free()
+  }
 })

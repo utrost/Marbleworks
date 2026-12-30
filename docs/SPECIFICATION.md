@@ -24,9 +24,11 @@ A1 is the lower-left panel. Letters increase to the right and row numbers increa
 
 The project supplies hardware defaults. A piece stores its own shape and optional hardware overrides. Running width is marble diameter plus clearance. Increasing either can make an existing shape invalid. For example, the funnel outlet must accommodate that width, and vertical spacing on a spiral must also clear the track walls.
 
-**Universal feet.** A separate two-hook base, foot and clip support the grip edge. The fixed end of a straight uses a wedge and its other clip allows longitudinal play. A short straight can use one compact carrier with two risers. Funnels and screw lifts use separated supports with keyed clips. The requested incline sets a rounded height difference over the actual support spacing. A 6 mm difference across 120 mm gives about 2.86°. The mounted preview and simulation use the achieved angle. The same rail print can serve both directions.
+**Compact universal feet.** Each element has a grip edge. One clip design fits all 24 elements. Each 49 × 17 mm wall base has two side-by-side seats. Short elements place both detachable feet on a shared base. Longer rails, funnels and lifts use independent bases. Feet are sized by reach, lateral offset and height. The designer prefers a common slot row near the working element and tries lower rows if assembled components interfere. Signed heights are offsets from a reference pivot 4 mm below the slot centers. The track, feet, bases, clips and wedges are separate printable solids.
 
-**Panel seams.** A track may cross a seam. Each two-hook base and its 49 × 25 mm back plate must fit on one panel. The mount search checks nearby slot pairs within reach, including alternatives for compact carriers and legacy brackets. If a valid placement cannot be found, the editor flags the element and blocks its export. A project containing that error must be corrected before whole-run export.
+Two clips lock a rigid feature in its working orientation. On a straight, one wedge fixes the rail while the other clip allows longitudinal play. A 6 mm difference across 120 mm gives 2.86°. Reversing the incline uses the same rail print. The preview and simulation use the achieved angle. Saved raised-foot projects retain their original mounts until converted under Project settings.
+
+**Panel seams.** A track may cross a seam. Each two-hook base and its back plate must fit on one panel. The mount search checks nearby slot pairs within reach, including alternatives for compact carriers and legacy brackets. If a valid placement cannot be found, the editor flags the element and blocks its export. A project containing that error must be corrected before whole-run export.
 
 **Other mounts.** Legacy SKÅDIS projects use a detachable two-hook bracket with a track-side socket. Changing to universal feet previews the conversion. Steel walls use rear-facing pockets for glued magnets. Measure board thickness, hook clearance or magnet fit against the intended hardware during a test print.
 
@@ -55,6 +57,7 @@ Autosave uses local storage for the current browser and site. Built-in example U
 | Export choice | Result |
 | --- | --- |
 | Selected element | One print-oriented 3MF if the assembly fits one plate. A multi-plate assembly is packaged as a ZIP. |
+| Element without mounts / Mounts only | Separate selected-element downloads. Moving mechanisms and removable maze pegs belong to the element. |
 | Individual designs | ZIP with printable designs and a quantity and installation list. Universal rails, feet, clips and moving components are counted separately. |
 | Packed build plates | ZIP with one 3MF per plate, including all copies, plus the parts list. |
 

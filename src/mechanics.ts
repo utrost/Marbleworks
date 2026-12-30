@@ -29,12 +29,13 @@ type Tools = ReturnType<typeof tooling>
 export interface Extra {
   label: string
   solid: Manifold
+  wallHardware?: boolean
   printFace?: Geometry['printFace']
   componentKey?: string
   printSolid?: Manifold
   motion?: Geometry['motion']
 }
-export function hookShoe(c: Tools, h: Numbers, x: number, y: number) {
+export function hookShoe(c: Tools, h: Numbers, x: number, y: number, inline = false) {
   const fit = h.hookFit,
     neck = 4.8 - 2 * fit,
     panel = h.panel + fit
@@ -45,13 +46,14 @@ export function hookShoe(c: Tools, h: Numbers, x: number, y: number) {
       c.box([neck, 9.5, 2.6], [x + dx - neck / 2, y - 11.3, -panel - 2.4]),
     ),
   )
-  const plate = c.box([49, 25, 3], [x - 24.5, y - 20, 0])
+  const plate = c.box([49, inline ? 17 : 25, 3], [x - 24.5, y - (inline ? 12 : 20), 0])
   // A headed rail slides up into the open bottom of the track-side socket.
   const rail = c.union(
     c.box([9, 15, 3], [x - 4.5, y - 11, 2.8]),
     c.box([15, 15, 3], [x - 7.5, y - 11, 5.6]),
   )
-  const bracket = c.union(plate, rail, ...hooks)
+  const rails = inline ? [-12, 12].map((dx) => c.move(rail, [dx, 0, 0])) : [rail]
+  const bracket = c.union(plate, ...rails, ...hooks)
   const socket = c.cut(
     c.box([22, 18, 8], [x - 11, y - 11, 3 + fit]),
     c.union(

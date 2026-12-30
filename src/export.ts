@@ -10,7 +10,9 @@ import {
   type Models,
   type Geometry,
 } from './model'
-export type ExportMode = 'piece' | 'parts' | 'plates'
+export type ExportMode = 'piece' | 'element' | 'hardware' | 'parts' | 'plates'
+export const isSelectedExport = (mode: ExportMode) =>
+  ['piece', 'element', 'hardware'].includes(mode)
 interface Item {
   p: Piece
   g: Geometry
@@ -22,6 +24,7 @@ export const sizeOf = (g: Geometry) => g.max.map((n, i) => n - g.min[i])
 const safe = (s: string) =>
   s
     .toLowerCase()
+    .replace(/ -(\d)/g, ' minus $1')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '') || 'run'
 const n = (x: number) => String(Number(x.toFixed(5)))
@@ -172,8 +175,27 @@ export function threeMF(items: Item[]) {
   })
 }
 export function makeExport(mode: ExportMode, p: Project, models: Models, selected: string) {
-  const pieces = mode === 'piece' ? p.pieces.filter((a) => a.id === selected) : p.pieces
+  const pieces = isSelectedExport(mode) ? p.pieces.filter((a) => a.id === selected) : p.pieces
   if (!pieces.length) throw Error('Choose an element to export.')
+  if (mode === 'element' || mode === 'hardware') {
+    const track = pieces[0],
+      geometry = models[track.id]
+    if (!geometry || !universalFeet(p.settings))
+      throw Error('Separate mount downloads require universal feet.')
+    const parts = geometry.parts!.filter((g) => Boolean(g.wallHardware) === (mode === 'hardware'))
+    const plates = pack(p, pieces, { [track.id]: { ...geometry, parts } })
+    const name = safe(catalog[track.kind].name) + '-' + mode
+    return plates.length === 1
+      ? { name: name + '.3mf', bytes: threeMF(plates[0]) }
+      : {
+          name: name + '.zip',
+          bytes: zipSync(
+            Object.fromEntries(
+              plates.map((plate, i) => [name + '-' + (i + 1) + '.3mf', threeMF(plate)]),
+            ),
+          ),
+        }
+  }
   const plates = pack(p, pieces, models)
   if (mode === 'piece' && plates.length === 1)
     return { name: safe(catalog[pieces[0].kind].name) + '.3mf', bytes: threeMF(plates[0]) }
@@ -278,6 +300,7 @@ function feetArchive(
       lines.push(
         '  ' +
           describeBase(s.base) +
+          (s.seat ? ' · ' + s.seat.side + ' seat · foot X ' + s.seat.offset + ' mm' : '') +
           ' — ' +
           s.height +
           ' mm — ' +
@@ -290,7 +313,11 @@ function feetArchive(
     ...assemblyNotes(pieces),
   )
   files['parts-list.txt'] = strToU8(lines.join('\n'))
-  return { name: safe(p.name) + '-' + mode + '.zip', bytes: zipSync(files, { level: 0 }) }
+  return {
+    name:
+      (mode === 'piece' ? safe(catalog[pieces[0].kind].name) : safe(p.name) + '-' + mode) + '.zip',
+    bytes: zipSync(files, { level: 0 }),
+  }
 }
 export function assemblyNotes(pieces: Piece[]) {
   const notes: Partial<Record<Piece['kind'], string>> = {

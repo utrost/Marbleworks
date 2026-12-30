@@ -41,6 +41,7 @@ import {
   example,
   raceExample,
   valleyExample,
+  rowExample,
   pegRaceExample,
   stuntExample,
   feetExample,
@@ -72,10 +73,19 @@ import {
 } from './model'
 import { useModels } from './useModels'
 import { Viewport, Thumbnail } from './Viewport'
-import { makeExport, download, sizeOf, pack, assemblyNotes, type ExportMode } from './export'
+import {
+  isSelectedExport,
+  makeExport,
+  download,
+  sizeOf,
+  pack,
+  assemblyNotes,
+  type ExportMode,
+} from './export'
 import type { simulate } from './simulation'
 const exampleName = new URLSearchParams(location.search).get('example')
 const storage =
+  exampleName === 'row' ||
   exampleName === 'panels' ||
   exampleName === 'feet' ||
   exampleName === 'stunts' ||
@@ -89,6 +99,7 @@ function initial() {
     const raw = localStorage.getItem(storage)
     if (raw) return readProject(JSON.parse(raw))
   } catch {}
+  if (exampleName === 'row') return rowExample()
   if (exampleName === 'panels') return panelExample()
   if (exampleName === 'stunts') return stuntExample()
   if (exampleName === 'grandprix') return pegRaceExample()
@@ -324,7 +335,7 @@ function App() {
   }, [errors, broken, project, models, clashes])
   const ready = project.pieces.length > 0 && project.pieces.every((p) => models[p.id])
   const exportWarning =
-    exportError || failure || (out === 'piece' ? errors[sel] : Object.values(errors)[0])
+    exportError || failure || (isSelectedExport(out) ? errors[sel] : Object.values(errors)[0])
   const running = status === 'Rolling' || status === 'Loading'
   function reset() {
     token.current++
@@ -625,6 +636,7 @@ function App() {
       />
     )
   const startExport = () => {
+    if (!universalFeet(project.settings) && (out === 'element' || out === 'hardware')) setOut('piece')
     setExportError('')
     show('Export for printing')
   }
@@ -698,6 +710,15 @@ function App() {
               >
                 <Route />
                 Load Pegboard Grand Prix
+              </button>
+              <button
+                onClick={() => {
+                  show('Load single-row run')
+                  setMenu(false)
+                }}
+              >
+                <Route />
+                Load single-row run
               </button>
               <button
                 onClick={() => {
@@ -840,7 +861,7 @@ function App() {
                 title={'Add ' + catalog[k].name}
               >
                 <div className="card-art">
-                  <Thumbnail g={thumbs[k]} color={catalog[k].color} />
+                  <Thumbnail g={thumbs[k]} kind={k} />
                   <span className="add">
                     <Plus />
                   </span>
@@ -1130,9 +1151,11 @@ function App() {
                     {universalFeet(h) ? (
                       <>
                         <p className="help">
-                          {g?.stations?.[0]?.compact
-                            ? 'Compact twin carrier · the track is too short for two full hook bases at these grip locations. Swap risers individually.'
-                            : 'Separate two-hook bases, interchangeable feet and grip clips.'}
+                          {h.inlineFeet
+                            ? 'The track lifts off its grip clips. Both feet use the same clip and twin-seat base. The signed height is relative to the selected slot row.'
+                            : g?.stations?.[0]?.compact
+                              ? 'Compact twin carrier · the track is too short for two full hook bases at these grip locations. Swap risers individually.'
+                              : 'Separate two-hook bases, interchangeable feet and grip clips.'}
                         </p>
                         {g?.stations?.map((s, i) => (
                           <p key={i} className="help">
@@ -1140,6 +1163,12 @@ function App() {
                             {s.fixed ? 'lock with wedge' : 'sliding end'}
                             <br />
                             Panel {describeBase(s.base)} mm from lower left
+                            {s.seat && (
+                              <>
+                                {' '}
+                                · {s.seat.side} seat · foot X {s.seat.offset} mm
+                              </>
+                            )}
                           </p>
                         ))}
                         <a href="./feet/fit-kit.zip" download>
@@ -1297,7 +1326,11 @@ function App() {
                 <select
                   className="connect-list"
                   value={
-                    universalFeet(project.settings) ? 'universal' : String(project.settings.skadis)
+                    universalFeet(project.settings)
+                      ? project.settings.inlineFeet
+                        ? 'universal'
+                        : 'raised'
+                      : String(project.settings.skadis)
                   }
                   onChange={(e) => {
                     if (e.target.value === 'universal') {
@@ -1311,7 +1344,10 @@ function App() {
                     }))
                   }}
                 >
-                  <option value="universal">SKÅDIS · universal feet</option>
+                  <option value="universal">SKÅDIS · compact universal feet</option>
+                  {universalFeet(project.settings) && !project.settings.inlineFeet && (
+                    <option value="raised">SKÅDIS · original raised feet</option>
+                  )}
                   <option value={1}>SKÅDIS · legacy bracket</option>
                   <option value={0}>Magnets on steel</option>
                 </select>
@@ -1378,6 +1414,17 @@ function App() {
                       : 'Select a piece first',
                     Box,
                   ],
+                  ...(universalFeet(project.settings)
+                    ? ([
+                        ['element', 'Element without mounts', 'Track and moving parts', Box],
+                        [
+                          'hardware',
+                          'Mounts only',
+                          'Bases, feet, clips and locking wedges',
+                          Package,
+                        ],
+                      ] as const)
+                    : []),
                   [
                     'parts',
                     'Individual designs',
@@ -1418,12 +1465,19 @@ function App() {
               </p>
               {exportWarning && <p className="warning">{exportWarning}</p>}
               <button
-                disabled={out === 'piece' ? !g : !ready}
+                disabled={isSelectedExport(out) ? !g : !ready}
                 className="primary wide"
                 onClick={exportFile}
               >
                 <Download />
-                Download {out === 'piece' ? (g?.parts ? 'element' : '3MF') : 'ZIP'}
+                Download{' '}
+                {out === 'hardware'
+                  ? 'mounts'
+                  : isSelectedExport(out)
+                    ? g?.parts
+                      ? 'element'
+                      : '3MF'
+                    : 'ZIP'}
               </button>
             </div>
           ) : modal === 'Layout checks' ? (
@@ -1479,17 +1533,19 @@ function App() {
                         ? blank()
                         : modal === 'Load Switchyard race'
                           ? raceExample()
-                          : modal === 'Load four-by-two wall'
-                            ? panelExample()
-                            : modal === 'Load feet workshop'
-                              ? feetExample()
-                              : modal === 'Load Loop and letters'
-                                ? stuntExample()
-                                : modal === 'Load Pegboard Grand Prix'
-                                  ? pegRaceExample()
-                                  : modal === 'Load Valley run'
-                                    ? valleyExample()
-                                    : example(),
+                          : modal === 'Load single-row run'
+                            ? rowExample()
+                            : modal === 'Load four-by-two wall'
+                              ? panelExample()
+                              : modal === 'Load feet workshop'
+                                ? feetExample()
+                                : modal === 'Load Loop and letters'
+                                  ? stuntExample()
+                                  : modal === 'Load Pegboard Grand Prix'
+                                    ? pegRaceExample()
+                                    : modal === 'Load Valley run'
+                                      ? valleyExample()
+                                      : example(),
                     )
                   }
                 >
