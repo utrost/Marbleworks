@@ -677,6 +677,9 @@ function App() {
                 <FolderOpen />
                 Open project file
               </button>
+              <a href="./docs/">
+                <BookOpen /> Designer guide
+              </a>
               <hr />
               <button
                 onClick={() => {
