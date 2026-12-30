@@ -1,4 +1,9 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { documentation, documentationEntries } from './scripts/documentation'
 
-export default defineConfig({ plugins: [react()], worker: { format: 'es' } })
+export default defineConfig({
+  plugins: [react(), documentation()],
+  worker: { format: 'es' },
+  build: { rollupOptions: { input: ['index.html', ...documentationEntries] } },
+})
