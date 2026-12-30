@@ -17,7 +17,7 @@ const notes: Record<Kind, string> = {
   tunnel:
     'Open-sided arches cover the running channel. Extra headroom sets how much space the marble has beneath them.',
   bridge:
-    'An elevated crossing spans another lane. Inspect the clear span and depth against the passing track in the 3D view.',
+    'The track swings outward from the board to cross in front of another lane. Inspect the clear span and depth against the passing track in the 3D view.',
   loop: 'A descending feeder supplies speed for a vertical loop. The exit crosses the entry at a different depth. Feeder drop and loop radius affect whether the marble clears the crown.',
   stairs:
     'A series of downward steps breaks a descent into short drops. The riser height and tread length set the total fall and run.',
@@ -32,7 +32,7 @@ const notes: Record<Kind, string> = {
   gridgate:
     'Two fingers stage marbles in adjacent lanes. Lift the shared gate on the printed assembly to release them together.',
   pegmaze:
-    'Removable pegs divert marbles on a sloped tray. Change the peg pattern after printing, or adjust row count and spacing before export.',
+    'Three removable pegs per row and alternating guide fences split the sloping chamber into branching paths. Change the peg pattern after printing, or adjust row count and spacing before export.',
   finishflag:
     'The first marble to hit the central trigger swings the flag and latches the winning side. Lift the pin and recenter the pointer to run another race.',
   turnout:
@@ -74,7 +74,7 @@ if (new Set(kinds).size !== kinds.length || kinds.length !== Object.keys(catalog
 const lines = [
   '# Element directory',
   '',
-  'All 24 elements are shown with their default dimensions and universal SKÅDIS mounts. Each image is a screenshot of the designer’s library preview. Measurements are in millimeters unless another unit is shown. A field’s range is an input limit. Combinations still have to pass the geometry and printer checks.',
+  'All 24 elements are shown with their default dimensions with their separate wall hardware hidden. Each image is a screenshot of the designer’s library preview. Measurements are in millimeters unless another unit is shown. A field’s range is an input limit. Combinations still have to pass the geometry and printer checks.',
   '',
   '[Designer guide](../../README.md) · [Specification](../SPECIFICATION.md)',
   '',
@@ -109,7 +109,7 @@ for (const [group, items] of groups) {
     lines.push(
       '### ' + definition.name,
       '',
-      '![' + definition.name + ' with its mounting assembly](images/' + kind + '.png)',
+      '![' + definition.name + ' track and functional components](images/' + kind + '.png)',
       '',
       notes[kind],
       '',

@@ -23,7 +23,7 @@ const kit = {
 }
 const first = kit.pieces[0]
 const spare = generate(api, { ...first, y: first.y + 3 }, kit.settings).parts!.find((g) =>
-  g.label?.startsWith('Foot 3 mm'),
+  g.label?.startsWith('Row foot 3 mm'),
 )
 if (!spare) throw Error('Missing 3 mm interchangeable foot')
 const gs = {
@@ -47,7 +47,7 @@ archive['Montage.txt'] = strToU8(
     'Den Keil in den linken Clip einschieben, bis er die Griffkante hält. Den rechten Clip für den Längenausgleich frei lassen.',
     'Erste Gerade: 6 mm links und 0 mm rechts, gleiche Lochreihe, 120 mm Auflagenabstand. Beide Füße vertauschen, um das Gefälle umzukehren.',
     'Den zusätzlichen 3-mm-Fuß gegen den 6-mm-Fuß tauschen für die flachere Passprobe. Für den Nahttest wieder 6 und 0 mm einsetzen.',
-    'Zweite Gerade: 16 und 10 mm auf der tieferen, versetzten Lochreihe. Die genauen Schlitzkoordinaten beider Geraden stehen in parts-list.txt.',
+    'Zweite Gerade: −4 und −10 mm auf derselben Lochreihe. Die genauen Schlitzkoordinaten beider Geraden stehen in parts-list.txt.',
     'Mit der Hand prüfen, ob die Füße sitzen und sich der feste Clip nicht längs verschiebt. Erst dann eine Murmel langsam über die Naht rollen lassen.',
     'Die Auffangschale gehört zur vollständigen Werkstattdatei. Dieses Passprobenpaket enthält die zwei Geraden und ihre Montageteile.',
   ].join('\n'),

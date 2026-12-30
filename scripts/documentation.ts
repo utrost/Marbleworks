@@ -5,6 +5,7 @@ import type { Plugin } from 'vite'
 
 const pages = [
   { entry: 'docs/index.html', source: 'README.md', title: 'Designer guide' },
+  { entry: 'docs/audit.html', source: 'docs/ELEMENT-AUDIT.md', title: 'Element audit' },
   { entry: 'docs/specification.html', source: 'docs/SPECIFICATION.md', title: 'Specification' },
   {
     entry: 'docs/elements/index.html',

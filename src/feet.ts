@@ -6,7 +6,7 @@ import { hookShoe, type Extra, type tooling } from './mechanics'
 type Tools = ReturnType<typeof tooling>
 const degrees = Math.PI / 180
 const round = (v: number) => Math.round(v * 1000) / 1000
-const baseRise = 10
+
 const toWorld = (c: Tools, solid: Manifold, deg: number, at: V3) =>
   c.move(c.keep(solid.rotate([0, 0, deg])), at)
 
@@ -76,6 +76,10 @@ const digits = [
 function stamp(c: Tools, value: string, x: number, y: number, z: number) {
   const cuts: Manifold[] = []
   for (const [i, d] of Array.from(value).entries()) {
+    if (d === '-') {
+      cuts.push(c.box([1.3, 0.32, 2], [x + i * 2, y + 1, z]))
+      continue
+    }
     if (d === '.') {
       cuts.push(c.box([0.45, 0.45, 2], [x + i * 2, y, z]))
       continue
@@ -88,9 +92,18 @@ function stamp(c: Tools, value: string, x: number, y: number, z: number) {
   return c.union(...cuts)
 }
 
-export function mountUniversal(c: Tools, p: Piece, h: Numbers, body: Manifold, anchor: V3) {
+export function mountUniversal(
+  c: Tools,
+  p: Piece,
+  h: Numbers,
+  body: Manifold,
+  anchor: V3,
+  lowerBy = 0,
+) {
   const straight = p.kind === 'straight',
     heavy = p.kind === 'lift' || p.kind === 'funnel'
+  const inline = h.inlineFeet === 1
+  const baseRise = inline ? -4 : 10
   const requested = (p.shape.grade ?? gradeField.initial) * degrees
   const length = p.shape.length,
     nominal = straight ? length * Math.cos(requested) : 0
@@ -109,16 +122,28 @@ export function mountUniversal(c: Tools, p: Piece, h: Numbers, body: Manifold, a
   const depth = straight ? p.shape.offset : anchor[2]
   if (depth < 24) throw Error('Universal feet need at least 24 mm of wall offset at the grip.')
   // Keep the jaws below the neighboring body. The narrow web is attached only at its structural anchor.
-  const railY = straight
+  let railY = straight
     ? -h.thickness - 5.4
     : Math.min(anchor[1] - h.thickness - 9, body.boundingBox().min[1] - 5.5)
+  if (inline && !straight) {
+    // Support the local structural anchor. A spiral or a funnel can extend far
+    // below that anchor elsewhere without forcing its foot under the entire part.
+    railY = anchor[1] - h.thickness - 8
+    const envelope = c.box([span + 16, 15, 19], [midX - span / 2 - 8, -11, depth - 13])
+    const lowerLimit = body.boundingBox().min[1] - 5.5
+    while (
+      railY > lowerLimit &&
+      c.keep(body.intersect(c.move(envelope, [0, railY, 0]))).volume() > 0.01
+    )
+      railY = Math.max(lowerLimit, railY - 2)
+  }
   const axisY = railY - 6
   const midFloor = straight ? (-Math.abs(Math.sin(theta)) * length) / 2 : 0
   const leftX = midX - span / 2,
     rightX = midX + span / 2
   const pivotY = (x: number) => midFloor + axisY / cos + (x - midX) * Math.tan(theta)
   const lowest = p.y + Math.min(pivotY(leftX), pivotY(rightX))
-  const targetY = lowest - baseRise
+  const targetY = lowest - baseRise - lowerBy
   // Prefer one level row. At a seam the two independent bases may use different panels.
   const extent = compact ? 0 : straight ? span : 80
   function candidates(index: number) {
@@ -127,9 +152,13 @@ export function mountUniversal(c: Tools, p: Piece, h: Numbers, body: Manifold, a
     return baseSites(h, targetX, targetY)
       .filter(
         (site) =>
-          site.y <= targetY + 0.001 && pivots.every((x) => Math.abs(p.x + x - site.x) <= 62),
+          (inline || site.y <= targetY + 0.001) &&
+          pivots.every((x) => Math.abs(p.x + x - site.x) <= 62),
       )
-      .map((site) => ({ site, cost: (targetY - site.y) * 1000 + Math.abs(site.x - targetX) }))
+      .map((site) => ({
+        site,
+        cost: Math.abs(targetY - site.y) * 1000 + Math.abs(site.x - targetX),
+      }))
       .sort((a, b) => a.cost - b.cost || b.site.x - a.site.x)
   }
   const left = candidates(0),
@@ -144,7 +173,7 @@ export function mountUniversal(c: Tools, p: Piece, h: Numbers, body: Manifold, a
           (Math.abs(a.site.x - b.site.x) < 49 && Math.abs(a.site.y - b.site.y) < 25))
       )
         continue
-      const cost = a.cost + b.cost
+      const cost = a.cost + b.cost + (inline ? Math.abs(a.site.y - b.site.y) * 3000 : 0)
       if (cost < best) {
         best = cost
         pair = [a.site, b.site]
@@ -236,28 +265,49 @@ export function mountUniversal(c: Tools, p: Piece, h: Numbers, body: Manifold, a
   ]
   const extra: Extra[] = []
   const add = (label: string, key: string, raw: Manifold, at: V3, angle = 0) => {
-    extra.push({ solid: toWorld(c, raw, angle, at), printSolid: raw, componentKey: key, label })
+    extra.push({
+      wallHardware: true,
+      solid: toWorld(c, raw, angle, at),
+      printSolid: raw,
+      componentKey: key,
+      label,
+    })
   }
-  const keyed = !straight,
+  const keyed = !straight && !inline,
     clip = saddle(c, keyed),
     key = lockKey(c)
   for (const group of compact ? [stations] : stations.map((s) => [s])) {
     const base = group[0].slots[0],
       x0 = base[0] + 20,
       y0 = base[1]
-    const shoe = hookShoe(c, h, 0, 0)
-    add('Two-hook wall base', 'hooks:' + h.panel + ':' + h.hookFit, shoe.bracket, [x0, y0, 0])
+    const shoe = hookShoe(c, h, 0, 0, inline)
+    add(
+      inline ? 'Twin-seat wall base' : 'Two-hook wall base',
+      (inline ? 'inline-hooks:' : 'hooks:') + h.panel + ':' + h.hookFit,
+      shoe.bracket,
+      [x0, y0, 0],
+    )
     let foot = shoe.socket
     const params: number[] = []
-    for (const s of group) {
-      const x = round(s.pivot[0] - x0),
+    for (const [index, s] of group.entries()) {
+      // The same 17 mm high base has two identical vertical shoes. Adjacent
+      // feet share the base. Long rails use one shoe on each independent base.
+      const seatX = inline ? (compact ? (index ? 12 : -12) : s.pivot[0] - x0 > 0.01 ? 12 : -12) : 0
+      const x = round(s.pivot[0] - x0 - seatX),
         y = baseRise + s.height
-      if (Math.abs(x) > 62) throw Error('Move the element closer to an available pair of slots.')
+      if (Math.abs(x + seatX) > 62.001)
+        throw Error('Move the element closer to an available pair of slots.')
       const plateZ = depth - 10.6
       const socketFront = 11 + h.hookFit
       const pad = c.box([8, 6, 2.4], [-4, -6, socketFront - 0.4])
       const end = c.box([8, 5, 3], [x - 4, y - 8, plateZ])
-      const arm = c.keep(c.union(pad, end).hull())
+      const heel = inline
+        ? c.box([8, 4, 1.6], [x / 2 - 4, Math.min(-8, y - 9), (socketFront + plateZ) / 2 - 0.4])
+        : pad
+      const root = inline ? c.box([8, 4, 1.6], [-4, -10, socketFront - 0.4]) : pad
+      const arm = inline
+        ? c.union(c.keep(c.union(root, heel).hull()), c.keep(c.union(heel, end).hull()))
+        : c.keep(c.union(pad, end).hull())
       const journal = c.union(
         c.box([8, 8, 4.3], [x - 4, y - 7, plateZ]),
         c.tube(4, 4.3, [x, y, plateZ]),
@@ -268,8 +318,17 @@ export function mountUniversal(c: Tools, p: Piece, h: Numbers, body: Manifold, a
             c.tube(2.32, 5.3, [x, y, plateZ - 0.5]),
             c.box([3.85, 5, 5.3], [x - 1.925, y, plateZ - 0.5]),
           )
-      let riser = c.union(arm, c.cut(journal, opening))
-      if (compact) {
+      let riser = inline
+        ? c.cut(
+            c.union(arm, journal),
+            c.union(
+              opening,
+              c.tube(3.45, 1.9, [x, y, plateZ - 1.95]),
+              c.box([6.9, 8, 1.9], [x - 3.45, y, plateZ - 1.95]),
+            ),
+          )
+        : c.union(arm, c.cut(journal, opening))
+      if (compact && !inline) {
         // Two independent risers fit keyed, upward-facing sockets on the shared carrier.
         const dockX = x,
           dockZ = 15 + h.hookFit,
@@ -290,7 +349,15 @@ export function mountUniversal(c: Tools, p: Piece, h: Numbers, body: Manifold, a
       const text = String(Number(s.height.toFixed(1)))
       const tag = c.box([Math.max(9, text.length * 2 + 2), 4, 2], [x - 4.5, y - 9, plateZ + 2])
       riser = c.cut(c.union(riser, tag), stamp(c, text, x - 3.5, y - 8.6, plateZ + 3.55))
-      if (compact) {
+      if (inline) {
+        const raw = c.union(shoe.socket, riser)
+        add(
+          'Row foot ' + s.height + ' mm · reach ' + round(depth) + ' mm',
+          JSON.stringify(['row-foot', h.hookFit, depth, x, s.height]),
+          raw,
+          [x0 + seatX, y0, 0],
+        )
+      } else if (compact) {
         const raw = c.move(riser, [-x, 0, 0])
         add(
           'Twin carrier riser ' + s.height + ' mm · reach ' + round(depth) + ' mm',
@@ -301,7 +368,7 @@ export function mountUniversal(c: Tools, p: Piece, h: Numbers, body: Manifold, a
       } else foot = c.union(foot, riser)
       params.push(x, s.height)
       add(
-        keyed ? 'Keyed grip clip' : 'Tilting grip clip',
+        inline ? 'Universal grip clip' : keyed ? 'Keyed grip clip' : 'Tilting grip clip',
         'clip:' + keyed,
         clip,
         s.pivot,
@@ -309,6 +376,7 @@ export function mountUniversal(c: Tools, p: Piece, h: Numbers, body: Manifold, a
       )
       if (s.fixed) add('Grip locking wedge', 'grip-key', key, s.pivot, theta / degrees)
     }
+    if (inline) continue
     const heights = group.map((s) => s.height).join(' / ')
     add(
       compact ? 'Compact twin carrier' : 'Foot ' + heights + ' mm · reach ' + round(depth) + ' mm',

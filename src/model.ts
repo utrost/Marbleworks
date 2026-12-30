@@ -135,13 +135,13 @@ export const catalog: Record<
     name: 'Swoop valley',
     color: '#62b8b2',
     group: 'Track',
-    fields: [length(156, 100), fall(22), field('dip', 'Valley depth', 18, 5, 35)],
+    fields: [length(156, 100), fall(16), field('dip', 'Valley depth', 12, 5, 35)],
   },
   laneshift: {
     name: 'Lane shift',
     color: '#a69ad7',
     group: 'Track',
-    fields: [length(115, 100), fall(18), field('shift', 'Depth change', 26, 10, 55)],
+    fields: [length(115, 100), fall(8), field('shift', 'Depth change', 26, 10, 55)],
   },
   tunnel: {
     name: 'Arch tunnel',
@@ -149,7 +149,7 @@ export const catalog: Record<
     group: 'Track',
     fields: [
       length(108, 80),
-      fall(16),
+      fall(8),
       field('arches', 'Arch count', 4, 2, 6, ''),
       field('rib', 'Arch thickness', 5, 3, 8),
       field('headroom', 'Extra headroom', 4, 1, 16),
@@ -162,7 +162,7 @@ export const catalog: Record<
     fields: [
       field('steps', 'Steps', 5, 2, 9, ''),
       field('tread', 'Tread length', 22, 14, 32),
-      field('rise', 'Drop per step', 6, 3, 12),
+      field('rise', 'Drop per step', 4, 3, 12),
       field('side', 'Sidewall height', 15, 9, 30),
     ],
   },
@@ -172,7 +172,7 @@ export const catalog: Record<
     group: 'Track',
     fields: [
       length(155, 100),
-      fall(25),
+      fall(12),
       field('stand', 'Bridge offset', 32, 20, 60),
       field('span', 'Clear span', 48, 20, 70),
     ],
@@ -234,8 +234,8 @@ export const catalog: Record<
     group: 'Track',
     fields: [length(130), fall(23)],
   },
-  drop: { name: 'Drop chute', color: '#ee896c', group: 'Track', fields: [length(65), fall(45)] },
-  turn: { name: 'Turnaround', color: '#8c99cb', group: 'Turn', fields: [radius(22), fall(28)] },
+  drop: { name: 'Drop chute', color: '#ee896c', group: 'Track', fields: [length(65), fall(32)] },
+  turn: { name: 'Turnaround', color: '#8c99cb', group: 'Turn', fields: [radius(22), fall(18)] },
   funnel: {
     name: 'Funnel',
     color: '#cda3cf',
@@ -243,7 +243,7 @@ export const catalog: Record<
     fields: [
       field('mouth', 'Mouth diameter', 85, 55, 155),
       field('outlet', 'Outlet diameter', 22, 18, 50),
-      field('height', 'Bowl depth', 42, 22, 85),
+      field('height', 'Bowl depth', 30, 22, 85),
     ],
   },
   zigzag: {
@@ -252,7 +252,7 @@ export const catalog: Record<
     group: 'Feature',
     fields: [
       length(140, 90),
-      fall(35),
+      fall(16),
       field('cycles', 'Bends', 2, 1, 3, ''),
       field('amplitude', 'Bend depth', 15, 5, 24),
     ],
@@ -263,8 +263,8 @@ export const catalog: Record<
     group: 'Feature',
     fields: [
       length(155, 80),
-      fall(36),
-      field('amplitude', 'Wave height', 4, 1, 12),
+      fall(16),
+      field('amplitude', 'Wave height', 3, 1, 12),
       field('cycles', 'Waves', 2, 1, 3, ''),
     ],
   },
@@ -274,7 +274,7 @@ export const catalog: Record<
     group: 'Feature',
     fields: [
       radius(35),
-      field('pitch', 'Pitch per turn', 36, 24, 65),
+      field('pitch', 'Pitch per turn', 28, 24, 65),
       field('turns', 'Turns', 1.5, 1, 3, '', 0.25),
     ],
   },
@@ -390,6 +390,7 @@ export const blank = (): Project => ({
     ...defaults(runFields),
     skadis: 1,
     feet: 1,
+    inlineFeet: 1,
     wallW: 760,
     wallH: 560,
   },
@@ -417,9 +418,9 @@ export function example(): Project {
   }
   add('start', 58, 218)
   add('straight', 110, 208)
-  add('turn', 240, 185)
-  add('wave', 240, 157, -1, 72)
-  add('turn', 85, 121, -1, 72, true)
+  add('turn', 240, 185, 1, 28, false, { fall: 28 })
+  add('wave', 240, 157, -1, 72, false, { fall: 36, amplitude: 4 })
+  add('turn', 85, 121, -1, 72, true, { fall: 28 })
   add('straight', 85, 93, 1, 28, false, { length: 150, fall: 27 })
   add('catch', 235, 66)
   return p
@@ -443,6 +444,7 @@ export interface Geometry {
   stations?: FootStation[]
   incline?: number
   printGeometry?: Geometry
+  wallHardware?: boolean
   componentKey?: string
   vertices: Float32Array
   indices: Uint32Array
@@ -497,11 +499,10 @@ export function raceExample(): Project {
     { from: stairs.id, to: right.id, drop: false },
     { from: bypass.id, to: left.id, drop: false },
   ]
-  return p
+  return convertToFeet(p)
 }
 export function valleyExample(): Project {
   const p = blank()
-  p.settings.feet = 0
   p.name = 'Valley run'
   p.settings.releaseCount = 1
   let x = 112,
@@ -519,9 +520,28 @@ export function valleyExample(): Project {
   }
   return p
 }
+export function rowExample(): Project {
+  const p = blank()
+  p.name = 'Single-row run'
+  p.settings.releaseCount = 1
+  let x = 132,
+    y = 320,
+    depth = 36
+  for (const kind of ['start', 'laneshift', 'tunnel', 'catch'] as const) {
+    const a = piece(kind, x, y)
+    a.shape.offset = depth
+    a.shape.fall = kind === 'start' ? 4 : 3
+    const previous = p.pieces.at(-1)
+    if (previous) p.links.push({ from: previous.id, to: a.id, drop: false })
+    p.pieces.push(a)
+    x += a.shape.length
+    y -= a.shape.fall
+    if (kind === 'laneshift') depth += a.shape.shift
+  }
+  return p
+}
 export function pegRaceExample(): Project {
   const p = blank()
-  p.settings.feet = 0
   p.name = 'Pegboard Grand Prix'
   let x = 186,
     y = 330
@@ -538,7 +558,6 @@ export function pegRaceExample(): Project {
 }
 export function stuntExample(): Project {
   const p = blank()
-  p.settings.feet = 0
   p.name = 'Loop and letters'
   p.settings.releaseCount = 1
   const loop = piece('loop', 126, 422)
@@ -574,7 +593,7 @@ export function feetExample(): Project {
     highX = 240,
     inset = (run - span) / 2
   const startX = highX - inset
-  const startY = row + 10 + 6 + slope * inset + (p.settings.thickness + 11.4) / cos
+  const startY = row - 4 + 6 + slope * inset + (p.settings.thickness + 11.4) / cos
   const first = piece('straight', startX, startY),
     second = piece('straight', startX + run, startY - drop)
   for (const a of [first, second]) Object.assign(a.shape, { length, grade: 2.9 })
@@ -590,7 +609,7 @@ export function panelExample(): Project {
   const p = feetExample()
   p.name = 'Four by two · seam run'
   p.settings = sizeGrid({ ...p.settings, columns: 4, rows: 2, gapX: 10, gapY: 10 })
-  for (const a of p.pieces) a.x += 460
+  for (const a of p.pieces) a.x += 450
   return p
 }
 export function mountingSettings(s: Numbers, skadis: number, feet: number): Numbers {
@@ -606,9 +625,9 @@ export function mountingSettings(s: Numbers, skadis: number, feet: number): Numb
 }
 export function convertToFeet(project: Project): Project {
   const p = structuredClone(project)
-  p.settings = mountingSettings(p.settings, 1, 1)
+  p.settings = { ...mountingSettings(p.settings, 1, 1), inlineFeet: 1 }
   for (const a of p.pieces)
-    if (a.kind === 'straight') {
+    if (!universalFeet(project.settings) && a.kind === 'straight') {
       a.shape.grade = Math.min(
         gradeField.max,
         (Math.atan2(a.shape.fall, a.shape.length) * 180) / Math.PI,
@@ -623,7 +642,7 @@ export const designKey = (p: Piece, s: Numbers) =>
     p.kind,
     p.direction,
     p.inward,
-    universalFeet(s) ? [1, p.shape.grade ?? gradeField.initial] : 0,
+    universalFeet(s) ? [1, s.inlineFeet ?? 0, p.shape.grade ?? gradeField.initial] : 0,
     s.skadis
       ? [p.x, p.y, s.wallW, s.wallH, ...[...boardFields, ...gridFields].map((f) => s[f.key])]
       : 0,
@@ -674,6 +693,7 @@ export function readProject(value: unknown): Project {
     releaseCount: 1,
     skadis: 0,
     feet: 0,
+    inlineFeet: 0,
     ...p.settings,
   }
   const grid: Numbers = {
@@ -689,6 +709,7 @@ export function readProject(value: unknown): Project {
     (grid.steelH !== undefined && !valid(grid.steelH, dimensions[1])) ||
     ![0, 1].includes(p.settings.skadis) ||
     ![0, 1].includes(p.settings.feet) ||
+    ![0, 1].includes(p.settings.inlineFeet) ||
     ![
       ...(p.settings.skadis ? allSettings.slice(2) : allSettings),
       ...boardFields,

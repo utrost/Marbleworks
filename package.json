@@ -10,7 +10,8 @@
     "test": "tsx --test tests/*.test.ts",
     "test:responsive": "playwright test",
     "docs:catalog": "tsx scripts/element-guide.ts",
-    "docs:screens": "tsx scripts/capture-docs.ts"
+    "docs:screens": "tsx scripts/capture-docs.ts",
+    "audit:elements": "tsx scripts/audit-elements.ts"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.19.0",

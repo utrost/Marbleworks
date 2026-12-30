@@ -15,6 +15,22 @@ import { mountUniversal } from './feet'
 import { racePart } from './raceParts'
 
 export function generate(api: ManifoldToplevel, p: Piece, settings: Numbers): Geometry {
+  for (const lowerBy of [0, 20, 40]) {
+    try {
+      return generateOnRow(api, p, settings, lowerBy)
+    } catch (error) {
+      if (!(error instanceof MountOverlap) || lowerBy === 40) throw error
+    }
+  }
+  throw Error('No clear mounting row.')
+}
+class MountOverlap extends Error {}
+function generateOnRow(
+  api: ManifoldToplevel,
+  p: Piece,
+  settings: Numbers,
+  lowerBy: number,
+): Geometry {
   const h = settingsFor(p, settings),
     q = p.shape,
     t = h.thickness,
@@ -361,7 +377,7 @@ export function generate(api: ManifoldToplevel, p: Piece, settings: Numbers): Ge
     let solid: Manifold
     let mounting: ReturnType<typeof mountUniversal> | undefined
     if (universalFeet(h)) {
-      mounting = mountUniversal(c, p, h, body, anchor)
+      mounting = mountUniversal(c, p, h, body, anchor, lowerBy)
       solid = mounting.solid
       extras.push(...mounting.extras)
       if (flat) {
@@ -379,7 +395,7 @@ export function generate(api: ManifoldToplevel, p: Piece, settings: Numbers): Ge
       solid = c.union(body, mount.receiver)
       if (c.keep(solid.intersect(mount.bracket)).volume() > 0.05)
         throw Error('Increase wall offset to clear the detachable bracket.')
-      extras.push({ solid: mount.bracket, label: 'SKÅDIS two-hook bracket' })
+      extras.push({ wallHardware: true, solid: mount.bracket, label: 'SKÅDIS two-hook bracket' })
     } else {
       if (span > 0) mounts.push(box([span, 2 * padR, plate], [ax - span / 2, py - padR, 0]))
       mounts.push(cyl(padR, plate, ax - span / 2, py, 0))
@@ -426,6 +442,28 @@ export function generate(api: ManifoldToplevel, p: Piece, settings: Numbers): Ge
       },
       ...extras,
     ]
+    if (mounting && h.inlineFeet) {
+      const boxes = components.map((e) => e.solid.boundingBox())
+      for (let i = 0; i < components.length; i++)
+        for (let j = 0; j < i; j++) {
+          const a = components[i],
+            b = components[j]
+          if (!a.wallHardware && !b.wallHardware) continue
+          if (
+            boxes[i].min.some(
+              (n, k) => n >= boxes[j].max[k] - 0.02 || boxes[j].min[k] >= boxes[i].max[k] - 0.02,
+            )
+          )
+            continue
+          if (keep(a.solid.intersect(b.solid)).volume() > 0.5)
+            throw new MountOverlap(
+              a.label +
+                ' overlaps ' +
+                b.label +
+                '. Move the element to another slot row or increase its wall offset.',
+            )
+        }
+    }
     for (const entry of components) {
       const shells = entry.solid.decompose()
       shells.forEach(keep)
@@ -447,6 +485,7 @@ export function generate(api: ManifoldToplevel, p: Piece, settings: Numbers): Ge
       ...snapshot(e.solid),
       label: e.label,
       motion: e.motion,
+      wallHardware: e.wallHardware,
       printFace: e.printFace,
       componentKey: e.componentKey,
       printGeometry: e.printSolid ? snapshot(e.printSolid) : undefined,

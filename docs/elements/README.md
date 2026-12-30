@@ -1,6 +1,6 @@
 # Element directory
 
-All 24 elements are shown with their default dimensions and universal SKÅDIS mounts. Each image is a screenshot of the designer’s library preview. Measurements are in millimeters unless another unit is shown. A field’s range is an input limit. Combinations still have to pass the geometry and printer checks.
+All 24 elements are shown with their default dimensions with their separate wall hardware hidden. Each image is a screenshot of the designer’s library preview. Measurements are in millimeters unless another unit is shown. A field’s range is an input limit. Combinations still have to pass the geometry and printer checks.
 
 [Designer guide](../../README.md) · [Specification](../SPECIFICATION.md)
 
@@ -18,7 +18,7 @@ All 24 elements are shown with their default dimensions and universal SKÅDIS mo
 
 ### Start cup
 
-![Start cup with its mounting assembly](images/start.png)
+![Start cup track and functional components](images/start.png)
 
 A wide loading cup narrows to a single outlet. Put it at the high end of a run for a repeatable release point.
 
@@ -31,7 +31,7 @@ A wide loading cup narrows to a single outlet. Put it at the high end of a run f
 
 ### Catch tray
 
-![Catch tray with its mounting assembly](images/catch.png)
+![Catch tray track and functional components](images/catch.png)
 
 A widening tray with an end stop receives the marble. Connect it after the last track to record a successful catch.
 
@@ -46,7 +46,7 @@ A widening tray with an end stop receives the marble. Connect it after the last 
 
 ### Straight track
 
-![Straight track with its mounting assembly](images/straight.png)
+![Straight track track and functional components](images/straight.png)
 
 Use two feet of different heights to set the slope. Reversing the incline swaps the support heights and reuses the same symmetric rail.
 
@@ -59,64 +59,64 @@ Use two feet of different heights to set the slope. Reversing the incline swaps 
 
 ### Drop chute
 
-![Drop chute with its mounting assembly](images/drop.png)
+![Drop chute track and functional components](images/drop.png)
 
 A steep chute spends height over a short horizontal distance. Use a receiving track below the outlet for a deliberate drop.
 
 | Control | Default | Range |
 | --- | ---: | ---: |
 | Length | 65 mm | 40–240 mm |
-| Vertical drop | 45 mm | 2–100 mm |
+| Vertical drop | 32 mm | 2–100 mm |
 | Wall offset | 28 mm | 12–240 mm |
 
 ### Turnaround
 
-![Turnaround with its mounting assembly](images/turn.png)
+![Turnaround track and functional components](images/turn.png)
 
 A half turn sends the marble back along the wall in the other direction. Its radius determines the depth needed in front of the board.
 
 | Control | Default | Range |
 | --- | ---: | ---: |
 | Turn radius | 22 mm | 20–65 mm |
-| Vertical drop | 28 mm | 2–100 mm |
+| Vertical drop | 18 mm | 2–100 mm |
 | Wall offset | 28 mm | 12–240 mm |
 
 ### Swoop valley
 
-![Swoop valley with its mounting assembly](images/valley.png)
+![Swoop valley track and functional components](images/valley.png)
 
 The marble accelerates into a dip and must climb back out. Increase the feeder height or reduce valley depth if it stalls.
 
 | Control | Default | Range |
 | --- | ---: | ---: |
 | Length | 156 mm | 100–240 mm |
-| Vertical drop | 22 mm | 2–100 mm |
-| Valley depth | 18 mm | 5–35 mm |
+| Vertical drop | 16 mm | 2–100 mm |
+| Valley depth | 12 mm | 5–35 mm |
 | Wall offset | 28 mm | 12–240 mm |
 
 ### Lane shift
 
-![Lane shift with its mounting assembly](images/laneshift.png)
+![Lane shift track and functional components](images/laneshift.png)
 
 A smooth bend changes the distance from the wall. Use it to lead into a deeper track and align the downstream inlet in 3D.
 
 | Control | Default | Range |
 | --- | ---: | ---: |
 | Length | 115 mm | 100–240 mm |
-| Vertical drop | 18 mm | 2–100 mm |
+| Vertical drop | 8 mm | 2–100 mm |
 | Depth change | 26 mm | 10–55 mm |
 | Wall offset | 28 mm | 12–240 mm |
 
 ### Arch tunnel
 
-![Arch tunnel with its mounting assembly](images/tunnel.png)
+![Arch tunnel track and functional components](images/tunnel.png)
 
 Open-sided arches cover the running channel. Extra headroom sets how much space the marble has beneath them.
 
 | Control | Default | Range |
 | --- | ---: | ---: |
 | Length | 108 mm | 80–240 mm |
-| Vertical drop | 16 mm | 2–100 mm |
+| Vertical drop | 8 mm | 2–100 mm |
 | Arch count | 4 | 2–6 |
 | Arch thickness | 5 mm | 3–8 mm |
 | Extra headroom | 4 mm | 1–16 mm |
@@ -124,21 +124,21 @@ Open-sided arches cover the running channel. Extra headroom sets how much space 
 
 ### Crossing bridge
 
-![Crossing bridge with its mounting assembly](images/bridge.png)
+![Crossing bridge track and functional components](images/bridge.png)
 
-An elevated crossing spans another lane. Inspect the clear span and depth against the passing track in the 3D view.
+The track swings outward from the board to cross in front of another lane. Inspect the clear span and depth against the passing track in the 3D view.
 
 | Control | Default | Range |
 | --- | ---: | ---: |
 | Length | 155 mm | 100–240 mm |
-| Vertical drop | 25 mm | 2–100 mm |
+| Vertical drop | 12 mm | 2–100 mm |
 | Bridge offset | 32 mm | 20–60 mm |
 | Clear span | 48 mm | 20–70 mm |
 | Wall offset | 28 mm | 12–240 mm |
 
 ### Vertical loop
 
-![Vertical loop with its mounting assembly](images/loop.png)
+![Vertical loop track and functional components](images/loop.png)
 
 A descending feeder supplies speed for a vertical loop. The exit crosses the entry at a different depth. Feeder drop and loop radius affect whether the marble clears the crown.
 
@@ -152,7 +152,7 @@ A descending feeder supplies speed for a vertical loop. The exit crosses the ent
 
 ### Stair cascade
 
-![Stair cascade with its mounting assembly](images/stairs.png)
+![Stair cascade track and functional components](images/stairs.png)
 
 A series of downward steps breaks a descent into short drops. The riser height and tread length set the total fall and run.
 
@@ -160,35 +160,35 @@ A series of downward steps breaks a descent into short drops. The riser height a
 | --- | ---: | ---: |
 | Steps | 5 | 2–9 |
 | Tread length | 22 mm | 14–32 mm |
-| Drop per step | 6 mm | 3–12 mm |
+| Drop per step | 4 mm | 3–12 mm |
 | Sidewall height | 15 mm | 9–30 mm |
 | Wall offset | 28 mm | 12–240 mm |
 
 ### Zigzag
 
-![Zigzag with its mounting assembly](images/zigzag.png)
+![Zigzag track and functional components](images/zigzag.png)
 
 Alternating bends move the marble towards and away from the board. Bend depth and count control the changes of direction.
 
 | Control | Default | Range |
 | --- | ---: | ---: |
 | Length | 140 mm | 90–240 mm |
-| Vertical drop | 35 mm | 2–100 mm |
+| Vertical drop | 16 mm | 2–100 mm |
 | Bends | 2 | 1–3 |
 | Bend depth | 15 mm | 5–24 mm |
 | Wall offset | 28 mm | 12–240 mm |
 
 ### Wave track
 
-![Wave track with its mounting assembly](images/wave.png)
+![Wave track track and functional components](images/wave.png)
 
 A track with repeated rises and dips superimposed on an overall fall. Tall waves can stop a slow marble.
 
 | Control | Default | Range |
 | --- | ---: | ---: |
 | Length | 155 mm | 80–240 mm |
-| Vertical drop | 36 mm | 2–100 mm |
-| Wave height | 4 mm | 1–12 mm |
+| Vertical drop | 16 mm | 2–100 mm |
+| Wave height | 3 mm | 1–12 mm |
 | Waves | 2 | 1–3 |
 | Wall offset | 28 mm | 12–240 mm |
 
@@ -196,7 +196,7 @@ A track with repeated rises and dips superimposed on an overall fall. Tall waves
 
 ### Funnel
 
-![Funnel with its mounting assembly](images/funnel.png)
+![Funnel track and functional components](images/funnel.png)
 
 A sloping bowl feeds a central outlet. Leave a receiving lane beneath it and check the outlet against your marble diameter.
 
@@ -204,25 +204,25 @@ A sloping bowl feeds a central outlet. Leave a receiving lane beneath it and che
 | --- | ---: | ---: |
 | Mouth diameter | 85 mm | 55–155 mm |
 | Outlet diameter | 22 mm | 18–50 mm |
-| Bowl depth | 42 mm | 22–85 mm |
+| Bowl depth | 30 mm | 22–85 mm |
 | Wall offset | 28 mm | 12–240 mm |
 
 ### Spiral descent
 
-![Spiral descent with its mounting assembly](images/spiral.png)
+![Spiral descent track and functional components](images/spiral.png)
 
 A helical channel loses height on each turn. The pitch must leave sufficient clearance beneath the turn above.
 
 | Control | Default | Range |
 | --- | ---: | ---: |
 | Turn radius | 35 mm | 20–65 mm |
-| Pitch per turn | 36 mm | 24–65 mm |
+| Pitch per turn | 28 mm | 24–65 mm |
 | Turns | 1.5 | 1–3 |
 | Wall offset | 28 mm | 12–240 mm |
 
 ### Overtaking bowl
 
-![Overtaking bowl with its mounting assembly](images/race.png)
+![Overtaking bowl track and functional components](images/race.png)
 
 A wide, banked bowl accepts two marbles side by side and narrows toward its outlet. Adjust its width and entry spacing to give the marbles room to pass.
 
@@ -239,7 +239,7 @@ A wide, banked bowl accepts two marbles side by side and narrows toward its outl
 
 ### Two-lane starting gate
 
-![Two-lane starting gate with its mounting assembly](images/gridgate.png)
+![Two-lane starting gate track and functional components](images/gridgate.png)
 
 Two fingers stage marbles in adjacent lanes. Lift the shared gate on the printed assembly to release them together.
 
@@ -254,9 +254,9 @@ Two fingers stage marbles in adjacent lanes. Lift the shared gate on the printed
 
 ### Peg maze
 
-![Peg maze with its mounting assembly](images/pegmaze.png)
+![Peg maze track and functional components](images/pegmaze.png)
 
-Removable pegs divert marbles on a sloped tray. Change the peg pattern after printing, or adjust row count and spacing before export.
+Three removable pegs per row and alternating guide fences split the sloping chamber into branching paths. Change the peg pattern after printing, or adjust row count and spacing before export.
 
 | Control | Default | Range |
 | --- | ---: | ---: |
@@ -271,7 +271,7 @@ Removable pegs divert marbles on a sloped tray. Change the peg pattern after pri
 
 ### Photo-finish flag
 
-![Photo-finish flag with its mounting assembly](images/finishflag.png)
+![Photo-finish flag track and functional components](images/finishflag.png)
 
 The first marble to hit the central trigger swings the flag and latches the winning side. Lift the pin and recenter the pointer to run another race.
 
@@ -289,7 +289,7 @@ The first marble to hit the central trigger swings the flag and latches the winn
 
 ### Alternating turnout
 
-![Alternating turnout with its mounting assembly](images/turnout.png)
+![Alternating turnout track and functional components](images/turnout.png)
 
 A pivoting paddle guides successive marbles into alternate branches. Align outlet A and outlet B with separate receiving tracks.
 
@@ -303,7 +303,7 @@ A pivoting paddle guides successive marbles into alternate branches. Align outle
 
 ### Batch-release bucket
 
-![Batch-release bucket with its mounting assembly](images/bucket.png)
+![Batch-release bucket track and functional components](images/bucket.png)
 
 A counterweighted bucket holds a marble until the load tips it. The pivot location and counterweight offset affect how many marbles it releases together.
 
@@ -317,7 +317,7 @@ A counterweighted bucket holds a marble until the load tips it. The pivot locati
 
 ### Hand-cranked screw lift
 
-![Hand-cranked screw lift with its mounting assembly](images/lift.png)
+![Hand-cranked screw lift track and functional components](images/lift.png)
 
 A hand crank turns an auger that carries marbles up to an elevated discharge. The sleeve, screw, bearing cap and crank print as separate components.
 
@@ -331,7 +331,7 @@ A hand crank turns an auger that carries marbles up to an elevated discharge. Th
 
 ### Pocket wheel
 
-![Pocket wheel with its mounting assembly](images/wheel.png)
+![Pocket wheel track and functional components](images/wheel.png)
 
 A marble enters a pocket and turns the rotor under its weight. The cover and retaining clip hold the axle in the frame.
 
@@ -346,7 +346,7 @@ A marble enters a pocket and turns the rotor under its weight. The cover and ret
 
 ### Flip-letter rail
 
-![Flip-letter rail with its mounting assembly](images/letters.png)
+![Flip-letter rail track and functional components](images/letters.png)
 
 A passing marble trips a hinged letter tile. Choose A–Z before export and reset the tile by hand after a run.
 

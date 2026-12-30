@@ -9,25 +9,37 @@ import {
   settingsFor,
   type Project,
   type Models,
+  type Kind,
   type Geometry,
   type V3,
   type Piece,
 } from './model'
 import { buffer, cameraAt, paint, screen } from './render'
 
-export function Thumbnail({ g, color }: { g?: Geometry; color: string }) {
+function colorFor(kind: Kind, part: Geometry) {
+  if (part.wallHardware) return '#718079'
+  if (part.motion || (kind === 'pegmaze' && part.label?.startsWith('Removable peg')))
+    return '#da813b'
+  return catalog[kind].color
+}
+export function Thumbnail({ g, kind }: { g?: Geometry; kind: Kind }) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const c = ref.current,
       ctx = c?.getContext('2d')
     if (!g || !c || !ctx) return
+    const parts = (g.parts ?? [g]).filter((part) => !part.wallHardware)
     const w = c.width,
-      h = c.height,
-      mid = g.max.map((v, i) => (v + g.min[i]) / 2) as V3
-    const cam = cameraAt(mid, 1, 1, w / h, -0.46, 0.46, 1)
+      h = c.height
+    const mid = [0, 1, 2].map(
+      (i) =>
+        (Math.min(...parts.map((p) => p.min[i])) + Math.max(...parts.map((p) => p.max[i]))) / 2,
+    ) as V3
+    const cam = cameraAt(mid, 1, 1, w / h, -0.46, kind === 'pegmaze' ? 1.04 : 0.46, 1)
     const pts: V3[] = []
-    for (let i = 0; i < g.vertices.length; i += 3)
-      pts.push(screen(cam, [g.vertices[i], g.vertices[i + 1], g.vertices[i + 2]], w, h))
+    for (const part of parts)
+      for (let i = 0; i < part.vertices.length; i += 3)
+        pts.push(screen(cam, [part.vertices[i], part.vertices[i + 1], part.vertices[i + 2]], w, h))
     const xs = pts.map((p) => p[0]),
       ys = pts.map((p) => p[1]),
       minX = Math.min(...xs),
@@ -40,9 +52,15 @@ export function Thumbnail({ g, color }: { g?: Geometry; color: string }) {
     ctx.clearRect(0, 0, w, h)
     ctx.save()
     ctx.translate(((w - minX - maxX) * k) / 2, ((h - minY - maxY) * k) / 2)
-    paint(ctx, [{ g, color, at: [0, 0, 0] }], cam, w, h)
+    paint(
+      ctx,
+      parts.map((g) => ({ g, color: colorFor(kind, g), at: [0, 0, 0] })),
+      cam,
+      w,
+      h,
+    )
     ctx.restore()
-  }, [g, color])
+  }, [g, kind])
   return <canvas ref={ref} width={176} height={85} className="thumb" aria-hidden="true" />
 }
 interface Props {
@@ -88,12 +106,16 @@ export function Viewport({
     soft = useRef<HTMLCanvasElement>(null),
     ctx3 = useRef<T.WebGLRenderer | null>(null)
   const [size, setSize] = useState([800, 600]),
-    [mode, setMode] = useState<'wall' | 'orbit'>('orbit'),
+    [mode, setMode] = useState<'wall' | 'orbit'>(
+      savedProject.name === 'Single-row run' ? 'wall' : 'orbit',
+    ),
     [angle, setAngle] = useState([-0.24, 0.46]),
     [zoom, setZoom] = useState(savedProject.name === 'Switchyard race' ? 1.5 : 1),
     [pan, setPan] = useState([0, savedProject.name === 'Switchyard race' ? 40 : 0])
   const [renderMode, setRenderMode] = useState(''),
-    [labels, setLabels] = useState(true)
+    [labels, setLabels] = useState(true),
+    [hardware, setHardware] = useState(true)
+  const visible = (g: Geometry) => (g.parts ?? [g]).filter((part) => hardware || !part.wallHardware)
   const drag = useRef<{
     id: string
     start: number[]
@@ -231,17 +253,11 @@ export function Viewport({
     scene.add(key, key.target)
     const moving: NonNullable<typeof live.current>['moving'] = []
     for (const a of project.pieces)
-      for (const g of models[a.id]?.parts ?? (models[a.id] ? [models[a.id]] : [])) {
+      for (const g of models[a.id] ? visible(models[a.id]) : []) {
         const mesh = new T.Mesh(
           buffer(g),
           new T.MeshStandardMaterial({
-            color: bad.has(a.id)
-              ? '#d77970'
-              : g.motion
-                ? '#d97536'
-                : g.label?.includes('SKÅDIS')
-                  ? '#8f9992'
-                  : catalog[a.kind].color,
+            color: bad.has(a.id) ? '#d77970' : colorFor(a.kind, g),
             flatShading: true,
             roughness: 0.65,
           }),
@@ -293,7 +309,7 @@ export function Viewport({
       })
       key.shadow.dispose()
     }
-  }, [project, models, selected, bad, renderMode, wallW, wallH])
+  }, [project, models, selected, bad, hardware, renderMode, wallW, wallH])
   useEffect(() => {
     if (ctx3.current) return
     const canvas = document.createElement('canvas'),
@@ -348,38 +364,37 @@ export function Viewport({
     ctx.fillStyle = 'rgba(62,71,57,.19)'
     ctx.filter = 'blur(3px)'
     for (const a of project.pieces) {
-      const g = models[a.id]
-      if (!g) continue
-      const pts: V3[] = [],
-        shadow = new Path2D()
-      for (let i = 0; i < g.vertices.length; i += 3) {
-        const z = g.vertices[i + 2]
-        pts.push(to([a.x + g.vertices[i] + z * 0.23, a.y + g.vertices[i + 1] - z * 0.29, 0.1]))
+      if (!models[a.id]) continue
+      for (const g of visible(models[a.id])) {
+        const pts: V3[] = [],
+          shadow = new Path2D()
+        for (let i = 0; i < g.vertices.length; i += 3) {
+          const z = g.vertices[i + 2]
+          pts.push(to([a.x + g.vertices[i] + z * 0.23, a.y + g.vertices[i + 1] - z * 0.29, 0.1]))
+        }
+        for (let i = 0; i < g.indices.length; i += 3) {
+          const x = pts[g.indices[i]],
+            y = pts[g.indices[i + 1]],
+            z = pts[g.indices[i + 2]]
+          if ((y[0] - x[0]) * (z[1] - x[1]) - (y[1] - x[1]) * (z[0] - x[0]) >= 0) continue
+          shadow.moveTo(x[0], x[1])
+          shadow.lineTo(y[0], y[1])
+          shadow.lineTo(z[0], z[1])
+          shadow.closePath()
+        }
+        ctx.fill(shadow)
       }
-      for (let i = 0; i < g.indices.length; i += 3) {
-        const x = pts[g.indices[i]],
-          y = pts[g.indices[i + 1]],
-          z = pts[g.indices[i + 2]]
-        if ((y[0] - x[0]) * (z[1] - x[1]) - (y[1] - x[1]) * (z[0] - x[0]) >= 0) continue
-        shadow.moveTo(x[0], x[1])
-        shadow.lineTo(y[0], y[1])
-        shadow.lineTo(z[0], z[1])
-        shadow.closePath()
-      }
-      ctx.fill(shadow)
     }
     ctx.restore()
     paint(
       ctx,
       project.pieces.flatMap((a) =>
         models[a.id] && !models[a.id].parts?.some((q) => q.motion)
-          ? [
-              {
-                g: models[a.id],
-                at: [a.x, a.y, 0] as V3,
-                color: bad.has(a.id) ? '#d77970' : catalog[a.kind].color,
-              },
-            ]
+          ? visible(models[a.id]).map((g) => ({
+              g,
+              at: [a.x, a.y, 0] as V3,
+              color: bad.has(a.id) ? '#d77970' : colorFor(a.kind, g),
+            }))
           : [],
       ),
       cam,
@@ -387,7 +402,7 @@ export function Viewport({
       h,
     )
     backdrop.current = canvas
-  }, [project, models, bad, mode, angle, zoom, pan, size, renderMode])
+  }, [project, models, bad, hardware, mode, angle, zoom, pan, size, renderMode])
   useEffect(() => {
     const gl = ctx3.current,
       sc = live.current
@@ -435,10 +450,10 @@ export function Viewport({
       if (!parts?.some((g) => g.motion)) continue
       paint(
         ctx,
-        parts.map((g) => {
+        visible(models[a.id]).map((g) => {
           const m = g.motion,
             at: V3 = [a.x, a.y, 0]
-          if (!m) return { g, at, color: catalog[a.kind].color }
+          if (!m) return { g, at, color: bad.has(a.id) ? '#d77970' : colorFor(a.kind, g) }
           if (m.slide) {
             const distance = angles[a.id + (m.lockPin ? '.pin' : '')] ?? 0
             return { g, at: at.map((v, i) => v + m.axis[i] * distance) as V3, color: '#d97536' }
@@ -484,24 +499,26 @@ export function Viewport({
     let id = '',
       nearest = Infinity
     for (const a of project.pieces) {
-      const g = models[a.id]
-      if (!g) {
+      const assembly = models[a.id]
+      if (!assembly) {
         const [px, py] = screen(cam, [a.x, a.y, a.shape.offset], size[0], size[1])
         if (bad.has(a.id) && Math.hypot(x - px, y - py) < 38) return a.id
         continue
       }
-      const v = new T.Vector3(),
-        aa = new T.Vector3(),
-        bb = new T.Vector3(),
-        cc = new T.Vector3()
-      for (let i = 0; i < g.indices.length; i += 3) {
-        const pt = (dst: T.Vector3, j: number) =>
-          dst.fromArray(g.vertices, g.indices[i + j] * 3).add(new T.Vector3(a.x, a.y, 0))
-        if (ray.ray.intersectTriangle(pt(aa, 0), pt(bb, 1), pt(cc, 2), false, v)) {
-          const d = v.distanceTo(ray.ray.origin)
-          if (d < nearest) {
-            nearest = d
-            id = a.id
+      for (const g of visible(assembly)) {
+        const v = new T.Vector3(),
+          aa = new T.Vector3(),
+          bb = new T.Vector3(),
+          cc = new T.Vector3()
+        for (let i = 0; i < g.indices.length; i += 3) {
+          const pt = (dst: T.Vector3, j: number) =>
+            dst.fromArray(g.vertices, g.indices[i + j] * 3).add(new T.Vector3(a.x, a.y, 0))
+          if (ray.ray.intersectTriangle(pt(aa, 0), pt(bb, 1), pt(cc, 2), false, v)) {
+            const d = v.distanceTo(ray.ray.origin)
+            if (d < nearest) {
+              nearest = d
+              id = a.id
+            }
           }
         }
       }
@@ -652,6 +669,7 @@ export function Viewport({
                     : 'OUT',
               )}
             {mode === 'wall' &&
+              hardware &&
               sg.stations?.map((s, i) => (
                 <span key={i}>
                   {label(selectedPiece, s.pivot, 'F' + (i + 1) + ' · ' + s.height + ' mm')}
@@ -701,6 +719,15 @@ export function Viewport({
             <Maximize />
           </button>
         </div>
+        {!!project.settings.skadis && (
+          <button
+            className={'ports-toggle ' + (hardware ? 'on' : '')}
+            aria-pressed={hardware}
+            onClick={() => setHardware(!hardware)}
+          >
+            Mounts
+          </button>
+        )}
         <button
           className={'ports-toggle ' + (labels ? 'on' : '')}
           onClick={() => setLabels(!labels)}

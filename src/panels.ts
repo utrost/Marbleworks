@@ -62,10 +62,10 @@ export function baseSites(s: Numbers, x: number, y: number): BaseSite[] {
     )
       continue
     for (const row of slotRows(s, panel)) {
-      // The 49 × 25 mm back plate spans -20/+5 mm about the slot row.
+      // All bases span 49 mm. The compact shoe ends 12 mm below its slot row.
       if (
         Math.abs(row.y - y) > 62.001 ||
-        row.y - 20 < panel.y ||
+        row.y - (s.feet && s.inlineFeet ? 12 : 20) < panel.y ||
         row.y + 5 > panel.y + panel.height
       )
         continue

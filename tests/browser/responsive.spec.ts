@@ -84,3 +84,28 @@ test('project menu and simulation remain usable on a small phone', async ({ page
   await page.getByRole('button', { name: 'Release marble' }).tap()
   await expect(page.locator('.sim-info')).toContainText('Caught in tray', { timeout: 15000 })
 })
+
+test('phone can inspect a bare track and download its separate mounting hardware', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 665 })
+  await page.goto('./?example=feet')
+  await page.getByText('Workspace ready', { exact: true }).waitFor()
+  const toggle = page.getByRole('button', { name: 'Mounts', exact: true })
+  await toggle.tap()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  for (const [option, suffix] of [
+    ['Element without mounts', 'element'],
+    ['Mounts only', 'hardware'],
+  ]) {
+    await page.getByRole('button', { name: 'Export 3MF' }).tap()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByRole('button', { name: new RegExp(option) }).tap()
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      dialog.getByRole('button', { name: /^Download / }).tap(),
+    ])
+    expect(download.suggestedFilename()).toBe('straight-track-' + suffix + '.3mf')
+    expect(await download.failure()).toBeNull()
+  }
+})

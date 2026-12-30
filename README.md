@@ -21,6 +21,8 @@ On a phone, tap **Library** to search and add an element. The designer returns t
 
 Use the project menu to create a blank wall, then open **Project settings** for board dimensions, printer volume, marble size and mounting fit. A new wall starts with one 760 × 560 mm SKÅDIS panel, universal feet, a 220 × 220 × 250 mm printer and 16 mm marbles.
 
+The element library shows the functional pieces on their own. Use **Mounts** on the wall to see the separate hardware in gray. Under **Export 3MF**, select **Element without mounts** or **Mounts only** to print just that group. The [element audit](docs/ELEMENT-AUDIT.md) lists measured installed heights for every part.
+
 A straight has a symmetric grip edge. Swapping the high and low feet reverses its incline. The [first-print fit kit](https://utrost.github.io/Marbleworks/feet/fit-kit.zip) includes two 200 mm rails and feet for trying 0, 3 and 6 mm offsets. Check hook seating, clip fit and a slow marble crossing the rail seam on your board before printing a full run.
 
 The browser autosaves changes on this device. Choose **Save project file** and share the JSON to give someone your editable layout. Example links open that example’s own browser save.
@@ -32,6 +34,7 @@ The browser autosaves changes on this device. Choose **Save project file** and s
 | [Universal feet workshop](https://utrost.github.io/Marbleworks/?example=feet) | Reverse an incline and inspect the support heights. |
 | [4 × 2 wall](https://utrost.github.io/Marbleworks/?example=panels) | Follow the straight across A1 and B1. Tap a panel label to zoom and inspect its slots. |
 | [Switchyard race](https://utrost.github.io/Marbleworks/?example=switchyard) | Release two marbles through an alternating turnout into separate catch trays. |
+| [Single-row run](https://utrost.github.io/Marbleworks/?example=row) | A start cup, lane shift, arch tunnel and catch tray use the same slot row. [Download the packed plates](https://utrost.github.io/Marbleworks/feet/single-row-run-plates.zip). |
 | [Pegboard Grand Prix](https://utrost.github.io/Marbleworks/?example=grandprix) | Lift the simulated starting gate and see which lane latches the finish flag. |
 | [Loop and letters](https://utrost.github.io/Marbleworks/?example=stunts) | Follow a marble around the loop, through a pocket wheel and past a hinged letter tile. |
 | [Valley run](https://utrost.github.io/Marbleworks/?example=valley) | Roll through a dip, a depth-changing lane shift and an arch tunnel. |
