@@ -67,12 +67,16 @@ The optional systemd user service in `deploy/marbleworks.service` serves the pro
 
 For a first physical check, print two adjoining tracks and a funnel. Check bracket seating or magnet grip on the actual wall and roll a marble across the seam before printing a whole layout.
 
+On phones, use **Wall**, **Library**, and **Inspector** to switch views. Adding an element returns to the wall with the new piece selected.
+
 ## Development checks
 
 ```sh
 npm test
 npm run build
 ```
+
+For the responsive layout checks, run `npx playwright install firefox` once, then `npm run test:responsive`.
 
 The tests cover all twenty-four element families, separate printable components, parameter limits, bracket registration, magnet pockets, project persistence, intersecting solids, both turnout outlets, successful and broken runs, plate spacing, quantities, and printer fit. The production build in `dist/` contains the browser dependencies and WebAssembly modules and can run on a static HTTP server.
 

@@ -3,3 +3,4 @@ dist/
 *.tsbuildinfo
 /result.json
 /marbleworks.service
+test-results/
