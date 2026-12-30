@@ -30,7 +30,7 @@ The table shows the total installed height in mm, including clips and feet, for 
 | Photo-finish flag | 98.3 | 64.3 | A mechanical pointer and latch register the first arrival. Each lane won a simulated race with the latch remaining engaged. |
 | Alternating turnout | 131.0 | 97.0 | The moving paddle feeds two distinct outlets. The two-marble fixture filled both receiving trays. |
 | Batch-release bucket | 123.0 | 79.4 | The fixture held one marble, then tipped under the second. Printed behavior depends on pivot friction and counterweight. |
-| Overtaking bowl | 97.7 | 47.1 | The widened bank and offset post allow different paths. Both marbles reached the tray. The default race showed zero lead changes inside the bowl using a 1 mm tie threshold. |
+| Overtaking bowl | 97.7 | 47.1 | The widened bank and offset post allow different paths. Both marbles reached the tray. The default race showed zero lead changes inside the bowl using a 1 mm tie threshold. [Follow-up #8](https://github.com/utrost/Marbleworks/issues/8) |
 | Hand-cranked screw lift | 202.0 | 174.0 | The sleeve obscures most of the helix. The simulated auger delivered to an elevated tray. The requested lifting height still determines most of the wall space. |
 
 The single-row example joins a start cup, lane shift, arch tunnel and catch tray on the 300 mm slot row. Their running surfaces descend 13 mm in total over 338 mm of horizontal length. A simulated marble reached the tray. [Open the layout](https://utrost.github.io/Marbleworks/?example=row)

@@ -300,6 +300,7 @@ function feetArchive(
       lines.push(
         '  ' +
           describeBase(s.base) +
+          (s.seat ? ' · ' + s.seat.side + ' seat · foot X ' + s.seat.offset + ' mm' : '') +
           ' — ' +
           s.height +
           ' mm — ' +

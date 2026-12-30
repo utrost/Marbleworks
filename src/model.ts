@@ -432,6 +432,7 @@ export interface Port {
   width: number
 }
 export interface FootStation {
+  seat?: { side: 'left' | 'right'; offset: number }
   base: BaseAddress
   pivot: V3
   slots: [V3, V3]

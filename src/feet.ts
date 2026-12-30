@@ -350,9 +350,10 @@ export function mountUniversal(
       const tag = c.box([Math.max(9, text.length * 2 + 2), 4, 2], [x - 4.5, y - 9, plateZ + 2])
       riser = c.cut(c.union(riser, tag), stamp(c, text, x - 3.5, y - 8.6, plateZ + 3.55))
       if (inline) {
+        s.seat = { side: seatX < 0 ? 'left' : 'right', offset: x }
         const raw = c.union(shoe.socket, riser)
         add(
-          'Row foot ' + s.height + ' mm · reach ' + round(depth) + ' mm',
+          'Row foot ' + s.height + ' mm · reach ' + round(depth) + ' mm · X ' + x + ' mm',
           JSON.stringify(['row-foot', h.hookFit, depth, x, s.height]),
           raw,
           [x0 + seatX, y0, 0],

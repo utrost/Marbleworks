@@ -636,6 +636,7 @@ function App() {
       />
     )
   const startExport = () => {
+    if (!universalFeet(project.settings) && (out === 'element' || out === 'hardware')) setOut('piece')
     setExportError('')
     show('Export for printing')
   }
@@ -1162,6 +1163,12 @@ function App() {
                             {s.fixed ? 'lock with wedge' : 'sliding end'}
                             <br />
                             Panel {describeBase(s.base)} mm from lower left
+                            {s.seat && (
+                              <>
+                                {' '}
+                                · {s.seat.side} seat · foot X {s.seat.offset} mm
+                              </>
+                            )}
                           </p>
                         ))}
                         <a href="./feet/fit-kit.zip" download>

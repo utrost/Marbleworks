@@ -839,6 +839,11 @@ test('old raised feet reopen and convert without changing a straight’s length 
     .slice(0, 2)
     .flatMap((a) => models[a.id].stations!.map((s) => s.base.slots[0][1]))
   assert.equal(new Set(rows).size, 1)
+  const manifest = strFromU8(
+    unzipSync(makeExport('parts', workshop, models, '').bytes)['parts-list.txt'],
+  )
+  assert.match(manifest, /left seat · foot X/)
+  assert.match(manifest, /right seat · foot X/)
 })
 
 test('maze rows provide two clear passages and alternate across the chamber', () => {
