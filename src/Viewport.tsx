@@ -17,51 +17,100 @@ import {
 import { buffer, cameraAt, paint, screen } from './render'
 
 function colorFor(kind: Kind, part: Geometry) {
+  if (part.label === 'Top-release keeper') return '#578aca'
   if (part.wallHardware) return '#718079'
   if (part.motion || (kind === 'pegmaze' && part.label?.startsWith('Removable peg')))
     return '#da813b'
   return catalog[kind].color
 }
-export function Thumbnail({ g, kind }: { g?: Geometry; kind: Kind }) {
+export function Thumbnail({
+  g,
+  kind,
+  rear,
+}: {
+  g?: Geometry
+  kind: Kind
+  rear?: 'seated' | 'lifted'
+}) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const c = ref.current,
       ctx = c?.getContext('2d')
     if (!g || !c || !ctx) return
-    const parts = (g.parts ?? [g]).filter((part) => !part.wallHardware)
+    const items = (g.parts ?? [g])
+      .filter((part) => rear || !part.wallHardware)
+      .map((part) => {
+        const cap = part.label === 'Top-release keeper'
+        const base = part.label === 'Low-profile twin-seat base'
+        const at: V3 = [0, 0, 0]
+        if (rear === 'lifted') {
+          if (cap) at[1] = 47
+          else if (base) at[2] = -12
+          else if (!part.wallHardware) {
+            at[1] = 12
+            at[2] = 16
+          }
+        }
+        return { g: part, at, color: rear && base ? '#99a397' : colorFor(kind, part) }
+      })
     const w = c.width,
       h = c.height
     const mid = [0, 1, 2].map(
       (i) =>
-        (Math.min(...parts.map((p) => p.min[i])) + Math.max(...parts.map((p) => p.max[i]))) / 2,
+        (Math.min(...items.map((p) => p.g.min[i] + p.at[i])) +
+          Math.max(...items.map((p) => p.g.max[i] + p.at[i]))) /
+        2,
     ) as V3
-    const cam = cameraAt(mid, 1, 1, w / h, -0.46, kind === 'pegmaze' ? 1.04 : 0.46, 1)
-    const pts: V3[] = []
-    for (const part of parts)
-      for (let i = 0; i < part.vertices.length; i += 3)
-        pts.push(screen(cam, [part.vertices[i], part.vertices[i + 1], part.vertices[i + 2]], w, h))
-    const xs = pts.map((p) => p[0]),
-      ys = pts.map((p) => p[1]),
-      minX = Math.min(...xs),
-      maxX = Math.max(...xs),
-      minY = Math.min(...ys),
-      maxY = Math.max(...ys)
+    const cam = cameraAt(
+      mid,
+      1,
+      1,
+      w / h,
+      rear ? 2.19 : -0.46,
+      !rear && kind === 'pegmaze' ? 1.04 : 0.46,
+      1,
+    )
+    let minX = Infinity,
+      maxX = -Infinity,
+      minY = Infinity,
+      maxY = -Infinity
+    for (const { g: part, at } of items)
+      for (let i = 0; i < part.vertices.length; i += 3) {
+        const [x, y] = screen(
+          cam,
+          [part.vertices[i] + at[0], part.vertices[i + 1] + at[1], part.vertices[i + 2] + at[2]],
+          w,
+          h,
+        )
+        minX = Math.min(minX, x)
+        maxX = Math.max(maxX, x)
+        minY = Math.min(minY, y)
+        maxY = Math.max(maxY, y)
+      }
     const k = Math.min((w - 26) / (maxX - minX), (h - 14) / (maxY - minY))
     cam.zoom = k
     cam.updateProjectionMatrix()
     ctx.clearRect(0, 0, w, h)
     ctx.save()
     ctx.translate(((w - minX - maxX) * k) / 2, ((h - minY - maxY) * k) / 2)
-    paint(
-      ctx,
-      parts.map((g) => ({ g, color: colorFor(kind, g), at: [0, 0, 0] })),
-      cam,
-      w,
-      h,
-    )
+    paint(ctx, items, cam, w, h)
     ctx.restore()
-  }, [g, kind])
-  return <canvas ref={ref} width={176} height={85} className="thumb" aria-hidden="true" />
+  }, [g, kind, rear])
+  return rear ? (
+    <canvas
+      ref={ref}
+      width={480}
+      height={260}
+      className="rear-grip"
+      role="img"
+      aria-label={
+        'Wall-facing side with ' +
+        (rear === 'lifted' ? 'element and keepers lifted' : 'buttons seated in forks')
+      }
+    />
+  ) : (
+    <canvas ref={ref} width={176} height={85} className="thumb" aria-hidden="true" />
+  )
 }
 interface Props {
   project: Project

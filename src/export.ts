@@ -37,7 +37,7 @@ function forPlate(g: Geometry) {
   const cached = printMeshes.get(source)
   if (cached) return cached
   const rotate = (x: number, y: number, z: number): Geometry['min'] =>
-    g.printFace === 'top' ? [x, z, -y] : [-z, y, x]
+    g.printFace === 'top' ? [x, z, -y] : g.printFace === 'bottom' ? [x, -z, y] : [-z, y, x]
   const vertices = g.vertices.slice()
   for (let i = 0; i < vertices.length; i += 3)
     vertices.set(rotate(vertices[i], vertices[i + 1], vertices[i + 2]), i)
@@ -286,7 +286,11 @@ function feetArchive(
   const lines = [p.name, '', 'PRINTED COMPONENTS (quantity × design)']
   let id = 0
   for (const { track, g, qty } of groups.values()) {
-    const label = g.label === 'Track body' ? catalog[track.kind].name + ' with grip edge' : g.label!
+    const label =
+      g.label === 'Track body'
+        ? catalog[track.kind].name +
+          (p.settings.sideGrip ? ' with rear buttons' : ' with grip edge')
+        : g.label!
     const name = String(++id).padStart(2, '0') + '-' + safe(label) + '.3mf'
     lines.push(qty + ' × ' + label + (mode === 'parts' ? ' — ' + name : ''))
     if (mode === 'parts') files[name] = threeMF(pack(p, [track], { [track.id]: g })[0])
@@ -304,12 +308,20 @@ function feetArchive(
           ' — ' +
           s.height +
           ' mm — ' +
-          (s.fixed ? 'lock with wedge' : 'sliding clip'),
+          (p.settings.sideGrip
+            ? s.fixed
+              ? 'locating fork + keeper'
+              : 'sliding fork + keeper'
+            : s.fixed
+              ? 'lock with wedge'
+              : 'sliding clip'),
       )
   }
   lines.push(
     '',
-    'Seat both hooks and slide the foot socket onto the wall base. Slide the saddle onto the grip edge, then seat the journal in the foot. Push the tapered wedge under the flange of the fixed clip. Keep the sliding end free. Use removable supports where needed.',
+    p.settings.sideGrip
+      ? 'Install the low-profile base and slide each foot onto its listed seat. Lower both rear buttons into the open forks. Press a keeper down over each fork until its side detents engage. Pull both keepers upward and lift the element free. Keep the sliding fork free to accommodate incline.'
+      : 'Seat both hooks and slide the foot socket onto the wall base. Slide the saddle onto the grip edge, then seat the journal in the foot. Push the tapered wedge under the flange of the fixed clip. Keep the sliding end free. Use removable supports where needed.',
     ...assemblyNotes(pieces),
   )
   files['parts-list.txt'] = strToU8(lines.join('\n'))

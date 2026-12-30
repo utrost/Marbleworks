@@ -377,7 +377,15 @@ function generateOnRow(
     let solid: Manifold
     let mounting: ReturnType<typeof mountUniversal> | undefined
     if (universalFeet(h)) {
-      mounting = mountUniversal(c, p, h, body, anchor, lowerBy)
+      mounting = mountUniversal(
+        c,
+        p,
+        h,
+        body,
+        anchor,
+        lowerBy,
+        extras.map((e) => e.solid),
+      )
       solid = mounting.solid
       extras.push(...mounting.extras)
       if (flat) {
@@ -433,11 +441,21 @@ function generateOnRow(
         label: 'Track body',
         solid,
         printSolid: mounting?.printSolid,
-        printFace: mounting && p.kind === 'funnel' ? 'top' : undefined,
+        printFace:
+          mounting && p.kind === 'funnel' ? 'top' : flat && h.sideGrip ? 'bottom' : undefined,
         componentKey: mounting
           ? flat
-            ? JSON.stringify(['straight', q.length, inner, t])
-            : JSON.stringify([p.kind, p.direction, p.inward, q, h.marble, h.clearance, t])
+            ? JSON.stringify([h.sideGrip ? 'side-straight' : 'straight', q.length, inner, t])
+            : JSON.stringify([
+                h.sideGrip ?? 0,
+                p.kind,
+                p.direction,
+                p.inward,
+                q,
+                h.marble,
+                h.clearance,
+                t,
+              ])
           : undefined,
       },
       ...extras,
@@ -463,6 +481,26 @@ function generateOnRow(
                 '. Move the element to another slot row or increase its wall offset.',
             )
         }
+    }
+    if (mounting && h.sideGrip) {
+      // After both keepers are removed the entire element lifts straight up.
+      // Test intermediate poses too: an arm can clear the seated track yet
+      // obstruct its release. A lower slot row may clear the same element.
+      const fixed = c.union(
+        ...components
+          .filter((e) => e.wallHardware && e.label !== 'Top-release keeper')
+          .map((e) => e.solid),
+      )
+      const removable = c.union(...components.filter((e) => !e.wallHardware).map((e) => e.solid))
+      for (const lift of [2, 4, 6, 8, 10]) {
+        const lifted = c.move(removable, [0, lift, 0])
+        if (c.keep(lifted.intersect(fixed)).volume() > 0.5)
+          throw new MountOverlap(
+            'The wall-side foot obstructs removal at ' +
+              lift +
+              ' mm lift. Move the element or increase the wall offset.',
+          )
+      }
     }
     for (const entry of components) {
       const shells = entry.solid.decompose()
