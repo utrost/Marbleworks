@@ -28,6 +28,12 @@ The project supplies hardware defaults. A piece stores its own shape and optiona
 
 Two clips lock a rigid feature in its working orientation. On a straight, one wedge fixes the rail while the other clip allows longitudinal play. A 6 mm difference across 120 mm gives 2.86°. Reversing the incline uses the same rail print. The preview and simulation use the achieved angle. Saved raised-foot projects retain their original mounts until converted under Project settings.
 
+**Wall-side clips (trial).** Select this mounting system in Project settings to preview a conversion. Two headed buttons project 4.6 mm from the wall-facing surface. On a straight their centers sit 4 mm above the floor. Shaped elements carry the same buttons on a reinforced rear pad. Both buttons lower into open forks. Bearing pads steady the lower edge and two removable top keepers capture the necks. On straights, the second fork allows 0.9 mm of additional longitudinal play. Lift off the keepers before lifting out the element.
+
+The inspector shows the actual fitted and lifted geometry from the board side. The selected-element, mounts-only and whole-run exports use the selected grip design. The fit kit contains one upright-oriented 80 mm straight, a low-profile twin-seat base, two feet and two identical keepers. Its ZIP includes a packed plate, individual designs, an installation list and the editable project. The trial uses a 16 mm marble at a 28 mm channel offset. Printed retention and repeated release still require a physical test. The installed height also depends on the slot row, and some wide or tall elements can occupy more height with this mount.
+
+![Rear view of the trial with the track and blue keepers lifted off the two forks](images/wall-side-grip.png)
+
 **Panel seams.** A track may cross a seam. Each two-hook base and its back plate must fit on one panel. The mount search checks nearby slot pairs within reach, including alternatives for compact carriers and legacy brackets. If a valid placement cannot be found, the editor flags the element and blocks its export. A project containing that error must be corrected before whole-run export.
 
 **Other mounts.** Legacy SKÅDIS projects use a detachable two-hook bracket with a track-side socket. Changing to universal feet previews the conversion. Steel walls use rear-facing pockets for glued magnets. Measure board thickness, hook clearance or magnet fit against the intended hardware during a test print.

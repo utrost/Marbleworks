@@ -391,6 +391,7 @@ export const blank = (): Project => ({
     skadis: 1,
     feet: 1,
     inlineFeet: 1,
+    sideGrip: 0,
     wallW: 760,
     wallH: 560,
   },
@@ -459,7 +460,7 @@ export interface Geometry {
   alternate?: Port
   parts?: Geometry[]
   label?: string
-  printFace?: 'top' | 'side'
+  printFace?: 'top' | 'side' | 'bottom'
   motion?: {
     pivot: V3
     axis: V3
@@ -606,6 +607,18 @@ export function feetExample(): Project {
   ]
   return p
 }
+export function sideGripExample(): Project {
+  const p = blank()
+  p.name = 'Wall-side clip trial'
+  p.settings.sideGrip = 1
+  p.settings.releaseCount = 1
+  const rail = piece('straight', 260, 279)
+  Object.assign(rail.shape, { length: 80, grade: 3.6 })
+  const tray = piece('catch', 339.72, 272.68)
+  p.pieces = [rail, tray]
+  p.links = [{ from: rail.id, to: tray.id, drop: false }]
+  return p
+}
 export function panelExample(): Project {
   const p = feetExample()
   p.name = 'Four by two · seam run'
@@ -614,6 +627,7 @@ export function panelExample(): Project {
   return p
 }
 export function mountingSettings(s: Numbers, skadis: number, feet: number): Numbers {
+  if (!skadis || !feet) s = { ...s, sideGrip: 0 }
   if (!skadis) {
     const wallW = s.steelW ?? s.panelW,
       wallH = s.steelH ?? s.panelH
@@ -624,9 +638,9 @@ export function mountingSettings(s: Numbers, skadis: number, feet: number): Numb
   const panel: Numbers = s.steelW === undefined ? { panelW: s.wallW, panelH: s.wallH } : {}
   return sizeGrid({ ...s, ...panel, skadis, feet, steelW: s.wallW, steelH: s.wallH })
 }
-export function convertToFeet(project: Project): Project {
+export function convertToFeet(project: Project, sideGrip = false): Project {
   const p = structuredClone(project)
-  p.settings = { ...mountingSettings(p.settings, 1, 1), inlineFeet: 1 }
+  p.settings = { ...mountingSettings(p.settings, 1, 1), inlineFeet: 1, sideGrip: Number(sideGrip) }
   for (const a of p.pieces)
     if (!universalFeet(project.settings) && a.kind === 'straight') {
       a.shape.grade = Math.min(
@@ -643,7 +657,9 @@ export const designKey = (p: Piece, s: Numbers) =>
     p.kind,
     p.direction,
     p.inward,
-    universalFeet(s) ? [1, s.inlineFeet ?? 0, p.shape.grade ?? gradeField.initial] : 0,
+    universalFeet(s)
+      ? [1, s.inlineFeet ?? 0, s.sideGrip ?? 0, p.shape.grade ?? gradeField.initial]
+      : 0,
     s.skadis
       ? [p.x, p.y, s.wallW, s.wallH, ...[...boardFields, ...gridFields].map((f) => s[f.key])]
       : 0,
@@ -695,6 +711,7 @@ export function readProject(value: unknown): Project {
     skadis: 0,
     feet: 0,
     inlineFeet: 0,
+    sideGrip: 0,
     ...p.settings,
   }
   const grid: Numbers = {
@@ -711,6 +728,8 @@ export function readProject(value: unknown): Project {
     ![0, 1].includes(p.settings.skadis) ||
     ![0, 1].includes(p.settings.feet) ||
     ![0, 1].includes(p.settings.inlineFeet) ||
+    ![0, 1].includes(p.settings.sideGrip) ||
+    (p.settings.sideGrip === 1 && (!universalFeet(p.settings) || p.settings.inlineFeet !== 1)) ||
     ![
       ...(p.settings.skadis ? allSettings.slice(2) : allSettings),
       ...boardFields,

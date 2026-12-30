@@ -109,3 +109,25 @@ test('phone can inspect a bare track and download its separate mounting hardware
     expect(await download.failure()).toBeNull()
   }
 })
+
+test('phone inspects the rear joint, runs the trial and downloads its fit kit', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 665 })
+  await page.goto('./?example=sidegrip')
+  await page.getByText('Workspace ready', { exact: true }).waitFor()
+  const views = page.getByRole('navigation', { name: 'Workspace views' })
+  await views.getByRole('button', { name: 'Inspector' }).tap()
+  await expect(page.getByRole('img', { name: /element and keepers lifted/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Seated', exact: true }).tap()
+  await expect(page.getByRole('img', { name: /buttons seated in forks/ })).toBeVisible()
+  const [kit] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('link', { name: 'Download wall-side fit kit' }).tap(),
+  ])
+  expect(kit.suggestedFilename()).toBe('wall-side-fit-kit.zip')
+  expect(await kit.failure()).toBeNull()
+  await views.getByRole('button', { name: 'Wall' }).tap()
+  await page.getByRole('button', { name: 'Release marble' }).tap()
+  await expect(page.locator('.sim-info')).toContainText('Caught in tray', { timeout: 15000 })
+})

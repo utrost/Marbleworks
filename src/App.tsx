@@ -42,6 +42,7 @@ import {
   raceExample,
   valleyExample,
   rowExample,
+  sideGripExample,
   pegRaceExample,
   stuntExample,
   feetExample,
@@ -85,6 +86,7 @@ import {
 import type { simulate } from './simulation'
 const exampleName = new URLSearchParams(location.search).get('example')
 const storage =
+  exampleName === 'sidegrip' ||
   exampleName === 'row' ||
   exampleName === 'panels' ||
   exampleName === 'feet' ||
@@ -99,6 +101,7 @@ function initial() {
     const raw = localStorage.getItem(storage)
     if (raw) return readProject(JSON.parse(raw))
   } catch {}
+  if (exampleName === 'sidegrip') return sideGripExample()
   if (exampleName === 'row') return rowExample()
   if (exampleName === 'panels') return panelExample()
   if (exampleName === 'stunts') return stuntExample()
@@ -178,15 +181,17 @@ function Dialog({
   )
 }
 function FeetConversion({
+  sideGrip,
   original,
   apply,
   cancel,
 }: {
+  sideGrip: boolean
   original: Project
   apply: (p: Project) => void
   cancel: () => void
 }) {
-  const next = useMemo(() => convertToFeet(original), [original])
+  const next = useMemo(() => convertToFeet(original, sideGrip), [original, sideGrip])
   const { models, errors, failure, clashes, checked } = useModels(next)
   const ready = checked && next.pieces.every((a) => models[a.id] || errors[a.id])
   return (
@@ -229,13 +234,14 @@ function FeetConversion({
           disabled={!ready || !!failure || Object.keys(errors).length > 0}
           onClick={() => apply(next)}
         >
-          Apply universal feet
+          {sideGrip ? 'Apply wall-side clips' : 'Apply universal feet'}
         </button>
       </div>
     </div>
   )
 }
 function App() {
+  const [rear, setRear] = useState<'seated' | 'lifted'>('lifted')
   const [project, setProject] = useState(initial),
     [sel, setSel] = useState(
       () =>
@@ -247,7 +253,7 @@ function App() {
     )
   const [search, find] = useState(''),
     [category, filter] = useState('All'),
-    [tab, setTab] = useState('Geometry'),
+    [tab, setTab] = useState(exampleName === 'sidegrip' ? 'Mount' : 'Geometry'),
     [modal, show] = useState(''),
     [menu, setMenu] = useState(false),
     [side, setSide] = useState(''),
@@ -636,7 +642,8 @@ function App() {
       />
     )
   const startExport = () => {
-    if (!universalFeet(project.settings) && (out === 'element' || out === 'hardware')) setOut('piece')
+    if (!universalFeet(project.settings) && (out === 'element' || out === 'hardware'))
+      setOut('piece')
     setExportError('')
     show('Export for printing')
   }
@@ -710,6 +717,15 @@ function App() {
               >
                 <Route />
                 Load Pegboard Grand Prix
+              </button>
+              <button
+                onClick={() => {
+                  show('Load wall-side trial')
+                  setMenu(false)
+                }}
+              >
+                <Route />
+                Load wall-side trial
               </button>
               <button
                 onClick={() => {
@@ -1151,16 +1167,41 @@ function App() {
                     {universalFeet(h) ? (
                       <>
                         <p className="help">
-                          {h.inlineFeet
-                            ? 'The track lifts off its grip clips. Both feet use the same clip and twin-seat base. The signed height is relative to the selected slot row.'
-                            : g?.stations?.[0]?.compact
-                              ? 'Compact twin carrier · the track is too short for two full hook bases at these grip locations. Swap risers individually.'
-                              : 'Separate two-hook bases, interchangeable feet and grip clips.'}
+                          {h.sideGrip
+                            ? 'Lower the rear buttons into the feet and press a keeper onto each fork. Lift both keepers to remove the element.'
+                            : h.inlineFeet
+                              ? 'The track lifts off its grip clips. Both feet use the same clip and twin-seat base. The signed height is relative to the selected slot row.'
+                              : g?.stations?.[0]?.compact
+                                ? 'Compact twin carrier · the track is too short for two full hook bases at these grip locations. Swap risers individually.'
+                                : 'Separate two-hook bases, interchangeable feet and grip clips.'}
                         </p>
+                        {!!h.sideGrip && g && (
+                          <>
+                            <Thumbnail kind={a.kind} g={g} rear={rear} />
+                            <div className="segment" aria-label="Rear mounting view">
+                              {(['seated', 'lifted'] as const).map((v) => (
+                                <button
+                                  key={v}
+                                  className={rear === v ? 'active' : ''}
+                                  aria-pressed={rear === v}
+                                  onClick={() => setRear(v)}
+                                >
+                                  {v === 'seated' ? 'Seated' : 'Lifted off'}
+                                </button>
+                              ))}
+                            </div>
+                          </>
+                        )}
                         {g?.stations?.map((s, i) => (
                           <p key={i} className="help">
                             Foot {i + 1} · {s.height} mm · reach {s.pivot[2].toFixed(1)} mm ·{' '}
-                            {s.fixed ? 'lock with wedge' : 'sliding end'}
+                            {h.sideGrip
+                              ? s.fixed
+                                ? 'locating fork'
+                                : 'sliding fork'
+                              : s.fixed
+                                ? 'lock with wedge'
+                                : 'sliding end'}
                             <br />
                             Panel {describeBase(s.base)} mm from lower left
                             {s.seat && (
@@ -1171,8 +1212,13 @@ function App() {
                             )}
                           </p>
                         ))}
-                        <a href="./feet/fit-kit.zip" download>
-                          Download the 0 / 3 / 6 mm fit kit
+                        <a
+                          href={h.sideGrip ? './feet/wall-side-fit-kit.zip' : './feet/fit-kit.zip'}
+                          download
+                        >
+                          {h.sideGrip
+                            ? 'Download wall-side fit kit'
+                            : 'Download the 0 / 3 / 6 mm fit kit'}
                         </a>
                       </>
                     ) : h.skadis ? (
@@ -1327,14 +1373,20 @@ function App() {
                   className="connect-list"
                   value={
                     universalFeet(project.settings)
-                      ? project.settings.inlineFeet
-                        ? 'universal'
-                        : 'raised'
+                      ? project.settings.sideGrip
+                        ? 'side'
+                        : project.settings.inlineFeet
+                          ? 'universal'
+                          : 'raised'
                       : String(project.settings.skadis)
                   }
                   onChange={(e) => {
-                    if (e.target.value === 'universal') {
-                      show('Preview universal feet')
+                    if (e.target.value === 'universal' || e.target.value === 'side') {
+                      show(
+                        e.target.value === 'side'
+                          ? 'Preview wall-side clips'
+                          : 'Preview universal feet',
+                      )
                       return
                     }
                     const skadis = Number(e.target.value)
@@ -1344,6 +1396,7 @@ function App() {
                     }))
                   }}
                 >
+                  <option value="side">SKÅDIS · wall-side clips (trial)</option>
                   <option value="universal">SKÅDIS · compact universal feet</option>
                   {universalFeet(project.settings) && !project.settings.inlineFeet && (
                     <option value="raised">SKÅDIS · original raised feet</option>
@@ -1395,8 +1448,9 @@ function App() {
                 Done
               </button>
             </div>
-          ) : modal === 'Preview universal feet' ? (
+          ) : modal === 'Preview universal feet' || modal === 'Preview wall-side clips' ? (
             <FeetConversion
+              sideGrip={modal === 'Preview wall-side clips'}
               original={project}
               apply={replace}
               cancel={() => show('Project settings')}
@@ -1420,7 +1474,9 @@ function App() {
                         [
                           'hardware',
                           'Mounts only',
-                          'Bases, feet, clips and locking wedges',
+                          project.settings.sideGrip
+                            ? 'Bases, feet and top-release keepers'
+                            : 'Bases, feet, clips and locking wedges',
                           Package,
                         ],
                       ] as const)
@@ -1533,19 +1589,21 @@ function App() {
                         ? blank()
                         : modal === 'Load Switchyard race'
                           ? raceExample()
-                          : modal === 'Load single-row run'
-                            ? rowExample()
-                            : modal === 'Load four-by-two wall'
-                              ? panelExample()
-                              : modal === 'Load feet workshop'
-                                ? feetExample()
-                                : modal === 'Load Loop and letters'
-                                  ? stuntExample()
-                                  : modal === 'Load Pegboard Grand Prix'
-                                    ? pegRaceExample()
-                                    : modal === 'Load Valley run'
-                                      ? valleyExample()
-                                      : example(),
+                          : modal === 'Load wall-side trial'
+                            ? sideGripExample()
+                            : modal === 'Load single-row run'
+                              ? rowExample()
+                              : modal === 'Load four-by-two wall'
+                                ? panelExample()
+                                : modal === 'Load feet workshop'
+                                  ? feetExample()
+                                  : modal === 'Load Loop and letters'
+                                    ? stuntExample()
+                                    : modal === 'Load Pegboard Grand Prix'
+                                      ? pegRaceExample()
+                                      : modal === 'Load Valley run'
+                                        ? valleyExample()
+                                        : example(),
                     )
                   }
                 >

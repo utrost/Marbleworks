@@ -1,3 +1,4 @@
+import { sideLand, sideKeeper, sideFoot } from './sideGrip'
 import { baseSites, address, noBase, type BaseSite } from './panels'
 import type { Manifold } from 'manifold-3d'
 import { gradeField, type FootStation, type Numbers, type Piece, type V3 } from './model'
@@ -99,33 +100,50 @@ export function mountUniversal(
   body: Manifold,
   anchor: V3,
   lowerBy = 0,
+  moving: Manifold[] = [],
 ) {
   const straight = p.kind === 'straight',
     heavy = p.kind === 'lift' || p.kind === 'funnel'
+  const side = h.sideGrip === 1 && h.inlineFeet === 1
   const inline = h.inlineFeet === 1
   const baseRise = inline ? -4 : 10
   const requested = (p.shape.grade ?? gradeField.initial) * degrees
   const length = p.shape.length,
-    nominal = straight ? length * Math.cos(requested) : 0
+    nominal = straight ? length * (side ? 1 : Math.cos(requested)) : 0
   const compact = straight ? nominal < 94 : !heavy
-  const span = straight
+  const flatSpan = straight
     ? compact
-      ? Math.min(32, Math.floor(nominal - 16))
+      ? Math.min(side ? 24 : 32, Math.floor(nominal - 16))
       : Math.min(120, 40 * Math.floor((nominal - 14) / 40))
     : heavy
       ? 48
       : 24
-  const rise = straight ? Math.round(span * Math.tan(requested)) : 0
-  const theta = straight ? -p.direction * Math.atan2(rise, span) : 0,
+  const rise = straight
+    ? Math.round(flatSpan * (side ? Math.sin(requested) : Math.tan(requested)))
+    : 0
+  const theta = straight
+      ? -p.direction * (side ? Math.asin(rise / flatSpan) : Math.atan2(rise, flatSpan))
+      : 0,
     cos = Math.cos(theta)
-  const midX = straight ? (p.direction * length * cos) / 2 : anchor[0]
-  const depth = straight ? p.shape.offset : anchor[2]
-  if (depth < 24) throw Error('Universal feet need at least 24 mm of wall offset at the grip.')
+  const span = side && straight ? flatSpan * cos : flatSpan
+  const land = side
+    ? sideLand(c, p, body, anchor, flatSpan, moving, 8 + h.hookFit + 4.9, h.thickness)
+    : null
+  const midX = straight ? (p.direction * length * cos) / 2 : (land?.x ?? anchor[0])
+  const depth = land?.z ?? (straight ? p.shape.offset : anchor[2])
+  if (side && depth < 8.1)
+    throw Error(
+      'Wall-side clip needs ' +
+        (8.1 - depth).toFixed(1) +
+        ' mm more wall offset for its retaining head.',
+    )
+  if (!side && depth < 24)
+    throw Error('Universal feet need at least 24 mm of wall offset at the grip.')
   // Keep the jaws below the neighboring body. The narrow web is attached only at its structural anchor.
   let railY = straight
     ? -h.thickness - 5.4
     : Math.min(anchor[1] - h.thickness - 9, body.boundingBox().min[1] - 5.5)
-  if (inline && !straight) {
+  if (inline && !side && !straight) {
     // Support the local structural anchor. A spiral or a funnel can extend far
     // below that anchor elsewhere without forcing its foot under the entire part.
     railY = anchor[1] - h.thickness - 8
@@ -137,10 +155,11 @@ export function mountUniversal(
     )
       railY = Math.max(lowerLimit, railY - 2)
   }
-  const axisY = railY - 6
+  const axisY = land?.y ?? railY - 6
   const midFloor = straight ? (-Math.abs(Math.sin(theta)) * length) / 2 : 0
-  const leftX = midX - span / 2,
-    rightX = midX + span / 2
+  const supportX = midX - (side && straight ? axisY * Math.sin(theta) : 0)
+  const leftX = supportX - span / 2,
+    rightX = supportX + span / 2
   const pivotY = (x: number) => midFloor + axisY / cos + (x - midX) * Math.tan(theta)
   const lowest = p.y + Math.min(pivotY(leftX), pivotY(rightX))
   const targetY = lowest - baseRise - lowerBy
@@ -201,7 +220,7 @@ export function mountUniversal(
         [baseX - 20 - p.x, site.y - p.y, 0],
         [baseX + 20 - p.x, site.y - p.y, 0],
       ],
-      fixed: !straight || i === 0,
+      fixed: !straight || i === (side && p.direction === -1 ? 1 : 0),
     }
   })
   // Reversible end relief keeps the running surface continuous when the next piece is level.
@@ -220,12 +239,14 @@ export function mountUniversal(
         [top * relief, top],
       ],
       h.marble + h.clearance + 2 * h.thickness + 4,
-      depth - (h.marble + h.clearance) / 2 - h.thickness - 2,
+      p.shape.offset - (h.marble + h.clearance) / 2 - h.thickness - 2,
     )
     body = c.keep(body.intersect(limit))
   }
   let canonical: Manifold
-  if (straight) {
+  if (land) {
+    canonical = c.union(body, ...land.features)
+  } else if (straight) {
     canonical = c.union(body, c.move(grip(c, length - 6), [length / 2, railY, depth]))
   } else {
     const rail = c.move(grip(c, span + 16), [midX, railY, depth])
@@ -274,16 +295,16 @@ export function mountUniversal(
     })
   }
   const keyed = !straight && !inline,
-    clip = saddle(c, keyed),
+    clip = side ? sideKeeper(c) : saddle(c, keyed),
     key = lockKey(c)
   for (const group of compact ? [stations] : stations.map((s) => [s])) {
     const base = group[0].slots[0],
       x0 = base[0] + 20,
       y0 = base[1]
-    const shoe = hookShoe(c, h, 0, 0, inline)
+    const shoe = hookShoe(c, h, 0, 0, inline, side)
     add(
-      inline ? 'Twin-seat wall base' : 'Two-hook wall base',
-      (inline ? 'inline-hooks:' : 'hooks:') + h.panel + ':' + h.hookFit,
+      side ? 'Low-profile twin-seat base' : inline ? 'Twin-seat wall base' : 'Two-hook wall base',
+      (side ? 'side-hooks:' : inline ? 'inline-hooks:' : 'hooks:') + h.panel + ':' + h.hookFit,
       shoe.bracket,
       [x0, y0, 0],
     )
@@ -297,6 +318,23 @@ export function mountUniversal(
         y = baseRise + s.height
       if (Math.abs(x + seatX) > 62.001)
         throw Error('Move the element closer to an available pair of slots.')
+      if (side) {
+        s.seat = { side: seatX < 0 ? 'left' : 'right', offset: x }
+        const mark = c.keep(
+          stamp(c, String(Number(s.height.toFixed(1))), 0, 0, 0).rotate([0, 0, 90]),
+        )
+        const marked = c.cut(shoe.socket, c.move(mark, [-8, -9, 1.4 + h.hookFit]))
+        const raw = sideFoot(c, marked, x, y, depth, s.fixed, h.hookFit)
+        const label = s.fixed ? 'Locating foot' : 'Sliding foot'
+        add(
+          label + ' ' + s.height + ' mm · reach ' + round(depth) + ' mm · X ' + x + ' mm',
+          JSON.stringify(['side-foot', h.hookFit, x, s.height, depth, s.fixed]),
+          raw,
+          [x0 + seatX, y0, 0],
+        )
+        add('Top-release keeper', 'side-keeper', clip, s.pivot)
+        continue
+      }
       const plateZ = depth - 10.6
       const socketFront = 11 + h.hookFit
       const pad = c.box([8, 6, 2.4], [-4, -6, socketFront - 0.4])

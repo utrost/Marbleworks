@@ -35,7 +35,14 @@ export interface Extra {
   printSolid?: Manifold
   motion?: Geometry['motion']
 }
-export function hookShoe(c: Tools, h: Numbers, x: number, y: number, inline = false) {
+export function hookShoe(
+  c: Tools,
+  h: Numbers,
+  x: number,
+  y: number,
+  inline = false,
+  shallow = false,
+) {
   const fit = h.hookFit,
     neck = 4.8 - 2 * fit,
     panel = h.panel + fit
@@ -49,16 +56,19 @@ export function hookShoe(c: Tools, h: Numbers, x: number, y: number, inline = fa
   const plate = c.box([49, inline ? 17 : 25, 3], [x - 24.5, y - (inline ? 12 : 20), 0])
   // A headed rail slides up into the open bottom of the track-side socket.
   const rail = c.union(
-    c.box([9, 15, 3], [x - 4.5, y - 11, 2.8]),
-    c.box([15, 15, 3], [x - 7.5, y - 11, 5.6]),
+    c.box([9, 15, shallow ? 1.8 : 3], [x - 4.5, y - 11, 2.8]),
+    c.box([15, 15, shallow ? 1.8 : 3], [x - 7.5, y - 11, shallow ? 4.4 : 5.6]),
   )
   const rails = inline ? [-12, 12].map((dx) => c.move(rail, [dx, 0, 0])) : [rail]
   const bracket = c.union(plate, ...rails, ...hooks)
   const socket = c.cut(
-    c.box([22, 18, 8], [x - 11, y - 11, 3 + fit]),
+    c.box([22, 18, shallow ? 5 : 8], [x - 11, y - 11, 3 + fit]),
     c.union(
       c.box([9 + 2 * fit, 16 + fit, 4], [x - 4.5 - fit, y - 12, 2.5]),
-      c.box([15 + 2 * fit, 16 + fit, 3 + 2 * fit], [x - 7.5 - fit, y - 12, 5.6 - fit]),
+      c.box(
+        [15 + 2 * fit, 16 + fit, (shallow ? 1.8 : 3) + 2 * fit],
+        [x - 7.5 - fit, y - 12, (shallow ? 4.4 : 5.6) - fit],
+      ),
     ),
   )
   return { bracket, socket }
