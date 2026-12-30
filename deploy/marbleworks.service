@@ -1,0 +1,14 @@
+[Unit]
+Description=Marbleworks designer
+StartLimitIntervalSec=0
+
+[Service]
+WorkingDirectory=%h/Marbleworks/dist
+Environment=MARBLEWORKS_BIND=127.0.0.1
+ExecStart=/usr/bin/python3 -m http.server 4173 --bind ${MARBLEWORKS_BIND}
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target
