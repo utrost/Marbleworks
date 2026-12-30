@@ -1,38 +1,40 @@
 # Marbleworks
 
+[Open the Marbleworks designer](https://utrost.github.io/Marbleworks/) · [Try the 4 × 2 wall](https://utrost.github.io/Marbleworks/?example=panels)
+
 Marbleworks designs printable marble runs for IKEA SKÅDIS pegboards and magnetic steel walls. The browser generates the solids, checks the layout, and simulates marbles and moving parts. Projects autosave on the current browser and origin. Use the project menu to download or open an editable JSON copy.
 
 ## Switchyard race
 
-Open `/?example=switchyard` for the two-marble example with its own local save, or choose **Load Switchyard race** in the project menu. The amber and blue marbles drop onto the same hinged paddle. One branch leads through the stair cascade and the other through a straight bypass. Both end in catch trays. The simulation reports travel time from each marble’s release. Project settings control marble count and release interval.
+Open [the switchyard example](https://utrost.github.io/Marbleworks/?example=switchyard) for the two-marble example with its own local save, or choose **Load Switchyard race** in the project menu. The amber and blue marbles drop onto the same hinged paddle. One branch leads through the stair cascade and the other through a straight bypass. Both end in catch trays. The simulation reports travel time from each marble’s release. Project settings control marble count and release interval.
 
 The six additional designs are the stair cascade, crossing bridge, alternating turnout, batch-release bucket, overtaking bowl, and hand-cranked screw lift. The turnout and bucket have printable axles and retaining clips. The lift has a separate auger, bearing cap, and keyed crank. Its simulated crank turns at a fixed speed. The inspector and whole-run export include assembly instructions.
 
 ## Loop and letters
 
-Open `/?example=stunts` to release one marble down a feeder ramp, around a vertical loop, into a pocket wheel and past a flip-letter rail. The loop exits farther from the wall to clear its inlet. Its radius and feeder drop affect whether a marble reaches the crown. The wheel turns under the marble’s weight. Choose A–Z in the letter rail inspector to emboss your own flip tile, or place multiple letter rails in sequence. Reset the printed tile by hand after a run. Whole-run downloads include assembly instructions.
+Open [the stunts example](https://utrost.github.io/Marbleworks/?example=stunts) to release one marble down a feeder ramp, around a vertical loop, into a pocket wheel and past a flip-letter rail. The loop exits farther from the wall to clear its inlet. Its radius and feeder drop affect whether a marble reaches the crown. The wheel turns under the marble’s weight. Choose A–Z in the letter rail inspector to emboss your own flip tile, or place multiple letter rails in sequence. Reset the printed tile by hand after a run. Whole-run downloads include assembly instructions.
 
 ## Pegboard Grand Prix
 
-Open `/?example=grandprix` to race two 16 mm marbles from the sliding gate, through removable staggered pegs, into a two-lane finish. The example has a separate browser save. Changing **Stagger direction** mirrors the peg arrangement. The simulation lifts the gate after staging both marbles and reports the latched finish lane. On the board, lift the gate by hand. Lift the finish pin and center the flag between races. The part files include a lift-off latch guide for assembly.
+Open [the grandprix example](https://utrost.github.io/Marbleworks/?example=grandprix) to race two 16 mm marbles from the sliding gate, through removable staggered pegs, into a two-lane finish. The example has a separate browser save. Changing **Stagger direction** mirrors the peg arrangement. The simulation lifts the gate after staging both marbles and reports the latched finish lane. On the board, lift the gate by hand. Lift the finish pin and center the flag between races. The part files include a lift-off latch guide for assembly.
 
 ## Valley run
 
-Open `/?example=valley` to roll a marble through a swooping valley, an S-shaped lane shift that moves the track away from the board, and a tunnel with open-sided arches. Change the dip, lane offset, or arch dimensions in the inspector. Reverse the lane shift with **Bend toward wall** when the inlet has sufficient wall clearance.
+Open [the valley example](https://utrost.github.io/Marbleworks/?example=valley) to roll a marble through a swooping valley, an S-shaped lane shift that moves the track away from the board, and a tunnel with open-sided arches. Change the dip, lane offset, or arch dimensions in the inspector. Reverse the lane shift with **Bend toward wall** when the inlet has sufficient wall clearance.
 
 ## Multiple SKÅDIS panels
 
 In **Project settings → Panel layout**, set columns, rows, individual panel dimensions and gaps. Four columns and two rows of 760 × 560 mm panels make a 3,040 × 1,120 mm wall. With 10 mm between panels in both directions it measures 3,070 × 1,130 mm. The panel grid starts at A1 in the lower left. Each panel repeats the first-slot offsets from **Board fit**. Editing the wall keeps existing elements at their wall coordinates.
 
-Open `/?example=panels` for a rail spanning A1 and B1. Tap a panel label to zoom in and **Fit wall** to see all boards. Each two-hook base fits wholly on one panel. The mount inspector and the installation section of the exported parts list give both slot centers in millimeters from that panel’s lower-left corner. If no pair is reachable, move the flagged element or change the spacing before exporting it.
+Open [the panels example](https://utrost.github.io/Marbleworks/?example=panels) for a rail spanning A1 and B1. Tap a panel label to zoom in and **Fit wall** to see all boards. Each two-hook base fits wholly on one panel. The mount inspector and the installation section of the exported parts list give both slot centers in millimeters from that panel’s lower-left corner. If no pair is reachable, move the flagged element or change the spacing before exporting it.
 
 ## SKÅDIS mounting
 
 New projects use universal feet on a 760 × 560 mm board. Every element has the same underside grip profile. The hook bases, feet and clips are separate prints. A straight has one symmetric print shape. Changing the incline, travel direction, wall position or stand-off changes its mounting assembly. Two clips register a rail; wedge the fixed clip and leave the other free to slide. Short rails have a shared carrier with two removable risers. The funnel and crank lift each have two separately hooked bases and keyed clips.
 
-Open `/?example=feet` for the two-rail workshop. Select a straight to see the requested and achieved angle. **Reverse incline** swaps the support heights in place. Front-view labels mark the selected slots, foot heights and end elevations. **Mount** lists coordinates measured from the lower left. **Download straight rail only** exports the symmetric rail. **Export 3MF → Individual designs** groups physical components and quantities.
+Open [the feet example](https://utrost.github.io/Marbleworks/?example=feet) for the two-rail workshop. Select a straight to see the requested and achieved angle. **Reverse incline** swaps the support heights in place. Front-view labels mark the selected slots, foot heights and end elevations. **Mount** lists coordinates measured from the lower left. **Download straight rail only** exports the symmetric rail. **Export 3MF → Individual designs** groups physical components and quantities.
 
-The fit kit at `/feet/fit-kit.zip` contains two copies of one 200 mm straight, the 0/3/6 mm trial heights and the two additional feet for the lower board row. Use either the individually counted designs or the packed plate. The German assembly sheet describes both tests. The full workshop ZIP includes the catch tray. Test hook seating and wedge grip on your board before loading a funnel or turning the lift by hand.
+The [fit kit](https://utrost.github.io/Marbleworks/feet/fit-kit.zip) contains two copies of one 200 mm straight, the 0/3/6 mm trial heights and the two additional feet for the lower board row. Use either the individually counted designs or the packed plate. The German assembly sheet describes both tests. The full workshop ZIP includes the catch tray. Test hook seating and wedge grip on your board before loading a funnel or turning the lift by hand.
 
 Under **Project settings → Board fit**, set your measured panel thickness, hook clearance, and first-slot center coordinates from the bottom-left. The preset uses 5 × 15 mm slots, 40 mm spacing along a row, and alternating rows shifted 20 mm. These are nominal community measurements. [SKÅDIS dimension guide](https://vertex.mintmotive.com.au/learn/skadis)
 

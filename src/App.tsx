@@ -1124,7 +1124,7 @@ function App() {
                             Panel {describeBase(s.base)} mm from lower left
                           </p>
                         ))}
-                        <a href="/feet/fit-kit.zip" download>
+                        <a href="./feet/fit-kit.zip" download>
                           Download the 0 / 3 / 6 mm fit kit
                         </a>
                       </>
