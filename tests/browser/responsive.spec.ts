@@ -1,0 +1,86 @@
+import { expect, test } from '@playwright/test'
+
+const sizes = [
+  { width: 320, height: 568 },
+  { width: 360, height: 665 },
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
+  { width: 768, height: 1024 },
+  { width: 1280, height: 800 },
+]
+
+for (const size of sizes) {
+  test('designer fits ' + size.width + ' × ' + size.height, async ({ page }) => {
+    await page.setViewportSize(size)
+    await page.goto('./?example=feet')
+    const compact = size.width < 851
+    const navigation = page.getByRole('navigation', { name: 'Workspace views' })
+    const library = page.locator('.library')
+    const drawing = page.locator('.drawing')
+    const inspector = page.locator('.inspector')
+    await expect(drawing).toBeVisible()
+    expect((await drawing.boundingBox())!.height).toBeGreaterThan(75)
+    if (compact) await navigation.getByRole('button', { name: 'Library' }).tap()
+    else await expect(navigation).toBeHidden()
+
+    const cards = library.locator('.card')
+    await expect(cards.first()).toBeVisible()
+    const count = await cards.count()
+    expect(count).toBeGreaterThan(20)
+    const clipped = await cards.evaluateAll((items) =>
+      items
+        .filter((card) => {
+          const bounds = card.getBoundingClientRect()
+          const label = card.querySelector(':scope > span')!.getBoundingClientRect()
+          return label.bottom > bounds.bottom + 1 || label.right > bounds.right + 1
+        })
+        .map((card) => card.textContent),
+    )
+    expect(clipped).toEqual([])
+    await cards.last().scrollIntoViewIfNeeded()
+    await expect(cards.last()).toBeInViewport()
+    const search = page.getByRole('textbox', { name: 'Find an element' })
+    await search.fill('straight')
+    await expect(cards).toHaveCount(1)
+    await cards.first().tap()
+    await expect(drawing).toBeVisible()
+    if (compact) await navigation.getByRole('button', { name: 'Inspector' }).tap()
+    await expect(inspector.getByRole('heading', { name: 'Straight track' })).toBeVisible()
+    const length = inspector.getByRole('spinbutton', { name: 'Length', exact: true })
+    await length.fill('150')
+    await length.press('Enter')
+    await expect(length).toHaveValue('150')
+    if (compact) await navigation.getByRole('button', { name: 'Wall' }).tap()
+    await expect(drawing).toBeVisible()
+    await page.getByRole('button', { name: 'Export 3MF' }).tap()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.getByRole('button', { name: 'Close dialog' }).tap()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  })
+}
+
+test('project menu and simulation remain usable on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('./?example=feet')
+  await page.locator('.project-trigger').tap()
+  await page.locator('.dropdown').getByRole('button', { name: 'Project settings' }).tap()
+  await page
+    .getByRole('textbox', { name: 'Project name' })
+    .fill('My long workshop project name '.repeat(5))
+  await page.getByRole('button', { name: 'Done' }).tap()
+  const exportButton = page.getByRole('button', { name: 'Export 3MF' })
+  await expect(exportButton).toBeInViewport({ ratio: 1 })
+  const project = await page.locator('.project-trigger').boundingBox()
+  expect(project!.x + project!.width).toBeLessThanOrEqual((await exportButton.boundingBox())!.x)
+  await exportButton.tap()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('button', { name: /Selected element/ }).tap()
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    dialog.getByRole('button', { name: /Download element/ }).tap(),
+  ])
+  expect(file.suggestedFilename()).toMatch(/\.3mf$/)
+  expect(await file.failure()).toBeNull()
+  await page.getByRole('button', { name: 'Release marble' }).tap()
+  await expect(page.locator('.sim-info')).toContainText('Caught in tray', { timeout: 15000 })
+})

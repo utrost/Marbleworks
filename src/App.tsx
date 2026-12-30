@@ -30,7 +30,7 @@ import {
   ArrowLeftRight,
   Link2,
   Unlink2,
-  Menu,
+  PanelsTopLeft,
   Save,
   Package,
   Grid2X2,
@@ -389,6 +389,7 @@ function App() {
   function replace(p: Project) {
     setProject(p)
     select(p.pieces[0]?.id ?? '')
+    setSide('')
     setMenu(false)
     show('')
   }
@@ -630,7 +631,7 @@ function App() {
   return (
     <div className="studio">
       <header className="top">
-        <div className="brand">
+        <div className="brand" title="Marbleworks">
           <span className="brand-icon">
             <Route />
           </span>
@@ -638,8 +639,13 @@ function App() {
         </div>
         <i className="head-rule" />
         <div className="project-menu" ref={menuEl}>
-          <button className="project-trigger" onClick={() => setMenu(!menu)}>
-            {project.name}
+          <button
+            className="project-trigger"
+            aria-expanded={menu}
+            title={project.name}
+            onClick={() => setMenu(!menu)}
+          >
+            <span>{project.name}</span>
             <ChevronDown />
           </button>
           {menu && (
@@ -781,18 +787,27 @@ function App() {
           }
         }}
       />
-      <div className="mobile-tabs">
-        <button onClick={() => setSide(side === 'library' ? '' : 'library')}>
-          <Menu />
-          Library
+      <nav className="mobile-tabs" aria-label="Workspace views">
+        <button aria-pressed={side === ''} aria-controls="wall-view" onClick={() => setSide('')}>
+          <PanelsTopLeft /> Wall
         </button>
-        <button onClick={() => setSide(side === 'inspector' ? '' : 'inspector')}>
-          <SlidersHorizontal />
-          Inspector
+        <button
+          aria-pressed={side === 'library'}
+          aria-controls="library-view"
+          onClick={() => setSide('library')}
+        >
+          <BookOpen /> Library
         </button>
-      </div>
-      <main>
-        <aside className={'library sidebar ' + (side === 'library' ? 'open' : '')}>
+        <button
+          aria-pressed={side === 'inspector'}
+          aria-controls="inspector-view"
+          onClick={() => setSide('inspector')}
+        >
+          <SlidersHorizontal /> Inspector
+        </button>
+      </nav>
+      <main data-view={side || 'wall'}>
+        <aside id="library-view" className="library sidebar">
           <div className="panel-title">
             <BookOpen />
             <h2>Element library</h2>
@@ -840,7 +855,7 @@ function App() {
             </button>
           </div>
         </aside>
-        <div className="center">
+        <div id="wall-view" className="center">
           <Viewport
             project={project}
             models={models}
@@ -886,7 +901,7 @@ function App() {
             </div>
           </section>
         </div>
-        <aside className={'inspector sidebar ' + (side === 'inspector' ? 'open' : '')}>
+        <aside id="inspector-view" className="inspector sidebar">
           <div className="panel-title">
             <SlidersHorizontal />
             <h2>Inspector</h2>
