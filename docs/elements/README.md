@@ -1,6 +1,6 @@
 # Element directory
 
-All 24 elements are shown with their default dimensions with their separate wall hardware hidden. Each image is a screenshot of the designer’s library preview. Measurements are in millimeters unless another unit is shown. A field’s range is an input limit. Combinations still have to pass the geometry and printer checks.
+All 24 elements are shown at their default dimensions with V6 rear sockets. The separate direct hooks are hidden in the library. Each image is a screenshot of the designer’s library preview. Measurements are in millimeters unless another unit is shown. A field’s range is an input limit. Combinations still have to pass the geometry and printer checks.
 
 [Designer guide](../../README.md) · [Specification](../SPECIFICATION.md)
 
@@ -48,7 +48,7 @@ A widening tray with an end stop receives the marble. Connect it after the last 
 
 ![Straight track track and functional components](images/straight.png)
 
-Use two feet of different heights to set the slope. Reversing the incline swaps the support heights and reuses the same symmetric rail.
+Use two V6 hooks of different heights to set the slope. Reversing the incline swaps the support heights and reuses the same rail print.
 
 | Control | Default | Range |
 | --- | ---: | ---: |

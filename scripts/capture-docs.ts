@@ -9,7 +9,7 @@ await Promise.all(
 )
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
-  await page.goto(new URL('?example=stunts', base).href)
+  await page.goto(new URL('?example=v6', base).href)
   await page.getByText('Workspace ready', { exact: true }).waitFor()
   // Library previews finish after the wall is ready. Wait for the final canvas to be painted.
   async function waitForPreviews() {
@@ -30,6 +30,8 @@ try {
     )
   }
   await waitForPreviews()
+  await page.getByRole('button', { name: 'Zoom in', exact: true }).click({ clickCount: 2 })
+  await page.locator('.rear-grip').screenshot({ path: 'docs/images/v6-direct-hooks.png' })
   await page.screenshot({ path: 'docs/images/workspace.png' })
   await page.setViewportSize({ width: 390, height: 780 })
   await page.getByRole('button', { name: 'Library', exact: true }).click()

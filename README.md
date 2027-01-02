@@ -4,12 +4,12 @@ Design a wall-mounted marble run, watch a marble try it, and download the parts 
 
 [Open the designer](https://utrost.github.io/Marbleworks/) · [Browse the 24 elements](docs/elements/README.md) · [Read the specification](docs/SPECIFICATION.md)
 
-![Desktop designer showing a vertical loop, pocket wheel, flip-letter rail and catch tray](docs/images/workspace.png)
+![Desktop designer showing the V6 workshop and the rear sockets lifted off their direct hooks](docs/images/workspace.png)
 
 ## Try a run
 
-1. Open the [two-rail workshop](https://utrost.github.io/Marbleworks/?example=feet) and press **Release marble**. The first straight feeds the second, and the marble comes to rest in the tray.
-2. Select a straight. In **Inspector → Geometry**, change the requested incline. The inspector shows the achievable angle and the two foot heights. Open **Mount** to see where each pair of hooks goes.
+1. Open the [V6 workshop](https://utrost.github.io/Marbleworks/?example=v6) and press **Release marble**. The 80 mm straight feeds the catch tray.
+2. Select a straight. In **Inspector → Geometry**, change the requested incline. The inspector shows the achievable angle and the two hook heights. Open **Mount** to see the panel and slot for each hook.
 3. Switch to **Front** to position pieces and **3D view** to check depth. Open **Layout checks** after moving a piece or changing its geometry.
 4. Choose **Export 3MF → Selected element** to print one assembly. Choose **Individual designs** for quantities or **Packed build plates** for printer-sized layouts. Open the files in your slicer and select your printer, material and supports.
 
@@ -19,11 +19,18 @@ On a phone, tap **Library** to search and add an element. The designer returns t
 
 ## Build your own wall
 
-Use the project menu to create a blank wall, then open **Project settings** for board dimensions, printer volume, marble size and mounting fit. A new wall starts with one 760 × 560 mm SKÅDIS panel, universal feet, a 220 × 220 × 250 mm printer and 16 mm marbles.
+Use the project menu to create a blank wall, then open **Project settings** for board dimensions, printer volume, marble size and mounting fit. A new wall starts with one 760 × 560 mm SKÅDIS panel, V6 direct hooks, a 220 × 220 × 250 mm printer and 16 mm marbles.
 
 The element library shows the functional pieces on their own. Use **Mounts** on the wall to see the separate hardware in gray. Under **Export 3MF**, select **Element without mounts** or **Mounts only** to print just that group. The [element audit](docs/ELEMENT-AUDIT.md) lists measured installed heights for every part.
 
-A straight has a symmetric grip edge. Swapping the high and low feet reverses its incline. The [first-print fit kit](https://utrost.github.io/Marbleworks/feet/fit-kit.zip) includes two 200 mm rails and feet for trying 0, 3 and 6 mm offsets. Check hook seating, clip fit and a slow marble crossing the rail seam on your board before printing a full run.
+### Print and mount the V6 straight
+
+1. Download the [80 mm rail](https://utrost.github.io/Marbleworks/feet/direct-hook-v6-rail.3mf) and the [0 and 2 mm hook pair](https://utrost.github.io/Marbleworks/feet/direct-hook-v6-pair.3mf). The rail prints channel up. Each hook prints on its broad side. These files contain geometry in millimeters. Choose the material and layer settings in your slicer.
+2. Insert the hooked ends into two slots 40 mm apart on the same row. Lower each hook until it seats. The upper latch faces the board and the two element pins point upwards.
+3. Put the higher hook at the inlet. Lower the rail’s rear sockets over the pins until they latch and the sockets rest on the support noses. The 2 mm rise over 40 mm gives a 2.86° incline. To reverse it, pinch the spring pins, lift the rail, and exchange the hooks.
+4. To print a different length or incline, use the designer’s **Element without mounts** and **Mounts only** exports. The installation list gives each hook’s height and slot coordinates from its own panel’s lower-left corner.
+
+The V6 straight and hook fit was accepted in a physical trial. The other element families have been checked digitally with the same socket interface.
 
 The browser autosaves changes on this device. Choose **Save project file** and share the JSON to give someone your editable layout. Example links open that example’s own browser save.
 
@@ -31,7 +38,8 @@ The browser autosaves changes on this device. Choose **Save project file** and s
 
 | Open | What to try |
 | --- | --- |
-| [Universal feet workshop](https://utrost.github.io/Marbleworks/?example=feet) | Reverse an incline and inspect the support heights. |
+| [V6 direct-hook workshop](https://utrost.github.io/Marbleworks/?example=v6) | Inspect the rail sockets, exchange hook heights and release a marble. |
+| [Earlier universal feet workshop](https://utrost.github.io/Marbleworks/?example=feet) | Reverse an incline and inspect the support heights. |
 | [4 × 2 wall](https://utrost.github.io/Marbleworks/?example=panels) | Follow the straight across A1 and B1. Tap a panel label to zoom and inspect its slots. |
 | [Switchyard race](https://utrost.github.io/Marbleworks/?example=switchyard) | Release two marbles through an alternating turnout into separate catch trays. |
 | [Wall-side clip trial](https://utrost.github.io/Marbleworks/?example=sidegrip) | Inspect the wall-facing buttons in **Inspector → Mount**, then try the [80 mm rail and two-foot fit kit](https://utrost.github.io/Marbleworks/feet/wall-side-fit-kit.zip). |
