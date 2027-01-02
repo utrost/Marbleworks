@@ -30,6 +30,12 @@ The element library shows the functional pieces on their own. Use **Mounts** on 
 3. Put the higher hook at the inlet. Lower the rail’s rear sockets over the pins until they latch and the sockets rest on the support noses. The 2 mm rise over 40 mm gives a 2.86° incline. To reverse it, pinch the spring pins, lift the rail, and exchange the hooks.
 4. To print a different length or incline, use the designer’s **Element without mounts** and **Mounts only** exports. The installation list gives each hook’s height and slot coordinates from its own panel’s lower-left corner.
 
+### Four connected rails on one print plate
+
+[Download the two-colour V6 plate](https://utrost.github.io/Marbleworks/feet/v6-four-rails-two-colour.3mf). It contains four identical 80 mm rails and one hook of each height from 0 to 14 mm in 2 mm steps, arranged for a 220 × 220 mm bed. Open the 3MF as a project in OrcaSlicer and select your printer profile. Filament 1 prints the rails and hook bodies. Filament 2 prints the flush height numerals on the exposed side of each hook. Preview both colours before printing.
+
+Use eight consecutive slots on one horizontal row, 40 mm apart. From the inlet, mount the hooks in pairs **14/12 → 10/8 → 6/4 → 2/0 mm**, with one rail per pair. This makes a continuous 320 mm run at about 2.86°. The taller hooks have been checked against the sockets in CAD and await a physical load test.
+
 The V6 straight and hook fit was accepted in a physical trial. The other element families have been checked digitally with the same socket interface.
 
 The browser autosaves changes on this device. Choose **Save project file** and share the JSON to give someone your editable layout. Example links open that example’s own browser save.
