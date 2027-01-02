@@ -27,6 +27,7 @@ A wide loading cup narrows to a single outlet. Put it at the high end of a run f
 | Length | 52 mm | 40–240 mm |
 | Vertical drop | 10 mm | 2–100 mm |
 | Mouth width | 38 mm | 24–90 mm |
+| Both hook heights | 0 mm | 0–15 mm |
 | Wall offset | 28 mm | 12–240 mm |
 
 ### Catch tray
@@ -40,6 +41,7 @@ A widening tray with an end stop receives the marble. Connect it after the last 
 | Length | 63 mm | 40–240 mm |
 | Vertical drop | 5 mm | 2–100 mm |
 | Mouth width | 40 mm | 24–90 mm |
+| Both hook heights | 0 mm | 0–15 mm |
 | Wall offset | 28 mm | 12–240 mm |
 
 ## Tracks and crossings
@@ -53,7 +55,8 @@ Use two V6 hooks of different heights to set the slope. Reversing the incline sw
 | Control | Default | Range |
 | --- | ---: | ---: |
 | Length | 130 mm | 40–240 mm |
-| Requested incline | 3 ° | 0–25 ° |
+| Inlet hook height | 4 mm | 0–15 mm |
+| Outlet hook height | 0 mm | 0–15 mm |
 | Wall offset | 28 mm | 12–240 mm |
 
 ### Drop chute
@@ -66,6 +69,7 @@ A steep chute spends height over a short horizontal distance. Use a receiving tr
 | --- | ---: | ---: |
 | Length | 65 mm | 40–240 mm |
 | Vertical drop | 32 mm | 2–100 mm |
+| Both hook heights | 0 mm | 0–15 mm |
 | Wall offset | 28 mm | 12–240 mm |
 
 ### Turnaround
@@ -78,6 +82,7 @@ A half turn sends the marble back along the wall in the other direction. Its rad
 | --- | ---: | ---: |
 | Turn radius | 22 mm | 20–65 mm |
 | Vertical drop | 18 mm | 2–100 mm |
+| Both hook heights | 0 mm | 0–15 mm |
 | Wall offset | 28 mm | 12–240 mm |
 
 ### Swoop valley
@@ -91,6 +96,7 @@ The marble accelerates into a dip and must climb back out. Increase the feeder h
 | Length | 156 mm | 100–240 mm |
 | Vertical drop | 16 mm | 2–100 mm |
 | Valley depth | 12 mm | 5–35 mm |
+| Both hook heights | 0 mm | 0–15 mm |
 | Wall offset | 28 mm | 12–240 mm |
 
 ### Lane shift
@@ -104,6 +110,7 @@ A smooth bend changes the distance from the wall. Use it to lead into a deeper t
 | Length | 115 mm | 100–240 mm |
 | Vertical drop | 8 mm | 2–100 mm |
 | Depth change | 26 mm | 10–55 mm |
+| Both hook heights | 0 mm | 0–15 mm |
 | Wall offset | 28 mm | 12–240 mm |
 
 ### Arch tunnel
@@ -119,6 +126,7 @@ Open-sided arches cover the running channel. Extra headroom sets how much space 
 | Arch count | 4 | 2–6 |
 | Arch thickness | 5 mm | 3–8 mm |
 | Extra headroom | 4 mm | 1–16 mm |
+| Both hook heights | 0 mm | 0–15 mm |
 | Wall offset | 28 mm | 12–240 mm |
 
 ### Crossing bridge
@@ -133,6 +141,7 @@ The track swings outward from the board to cross in front of another lane. Inspe
 | Vertical drop | 12 mm | 2–100 mm |
 | Bridge offset | 32 mm | 20–60 mm |
 | Clear span | 48 mm | 20–70 mm |
+| Both hook heights | 0 mm | 0–15 mm |
 | Wall offset | 28 mm | 12–240 mm |
 
 ### Vertical loop
@@ -147,6 +156,7 @@ A descending feeder supplies speed for a vertical loop. The exit crosses the ent
 | Feeder length | 115 mm | 95–145 mm |
 | Feeder drop | 136 mm | 80–170 mm |
 | Extra crossover clearance | 7 mm | 3–18 mm |
+| Both hook heights | 0 mm | 0–15 mm |
 | Wall offset | 28 mm | 12–240 mm |
 
 ### Stair cascade
@@ -161,6 +171,7 @@ A series of downward steps breaks a descent into short drops. The riser height a
 | Tread length | 22 mm | 14–32 mm |
 | Drop per step | 4 mm | 3–12 mm |
 | Sidewall height | 15 mm | 9–30 mm |
+| Both hook heights | 0 mm | 0–15 mm |
 | Wall offset | 28 mm | 12–240 mm |
 
 ### Zigzag
@@ -175,6 +186,7 @@ Alternating bends move the marble towards and away from the board. Bend depth an
 | Vertical drop | 16 mm | 2–100 mm |
 | Bends | 2 | 1–3 |
 | Bend depth | 15 mm | 5–24 mm |
+| Both hook heights | 0 mm | 0–15 mm |
 | Wall offset | 28 mm | 12–240 mm |
 
 ### Wave track
@@ -189,6 +201,7 @@ A track with repeated rises and dips superimposed on an overall fall. Tall waves
 | Vertical drop | 16 mm | 2–100 mm |
 | Wave height | 3 mm | 1–12 mm |
 | Waves | 2 | 1–3 |
+| Both hook heights | 0 mm | 0–15 mm |
 | Wall offset | 28 mm | 12–240 mm |
 
 ## Bowls and spirals
@@ -204,6 +217,7 @@ A sloping bowl feeds a central outlet. Leave a receiving lane beneath it and che
 | Mouth diameter | 85 mm | 55–155 mm |
 | Outlet diameter | 22 mm | 18–50 mm |
 | Bowl depth | 30 mm | 22–85 mm |
+| Both hook heights | 0 mm | 0–15 mm |
 | Wall offset | 28 mm | 12–240 mm |
 
 ### Spiral descent
@@ -217,6 +231,7 @@ A helical channel loses height on each turn. The pitch must leave sufficient cle
 | Turn radius | 35 mm | 20–65 mm |
 | Pitch per turn | 28 mm | 24–65 mm |
 | Turns | 1.5 | 1–3 |
+| Both hook heights | 0 mm | 0–15 mm |
 | Wall offset | 28 mm | 12–240 mm |
 
 ### Overtaking bowl
@@ -232,6 +247,7 @@ A wide, banked bowl accepts two marbles side by side and narrows toward its outl
 | Bowl width | 62 mm | 45–95 mm |
 | Bank height | 8 mm | 3–18 mm |
 | Entry center spacing | 21 mm | 15–32 mm |
+| Both hook heights | 0 mm | 0–15 mm |
 | Wall offset | 58 mm | 12–240 mm |
 
 ## Race equipment
@@ -249,6 +265,7 @@ Two fingers stage marbles in adjacent lanes. Lift the shared gate on the printed
 | Lane center spacing | 32 mm | 24–48 mm |
 | Extra lift travel | 5 mm | 2–12 mm |
 | Moving fit clearance | 0.35 mm | 0.2–0.7 mm |
+| Both hook heights | 0 mm | 0–15 mm |
 | Wall offset | 68 mm | 12–240 mm |
 
 ### Peg maze
@@ -266,6 +283,7 @@ Three removable pegs per row and alternating guide fences split the sloping cham
 | Peg diameter | 6 mm | 4–9 mm |
 | Stagger direction | 1 | 0–1 |
 | Moving fit clearance | 0.35 mm | 0.2–0.7 mm |
+| Both hook heights | 0 mm | 0–15 mm |
 | Wall offset | 68 mm | 12–240 mm |
 
 ### Photo-finish flag
@@ -282,6 +300,7 @@ The first marble to hit the central trigger swings the flag and latches the winn
 | Trigger clearance above floor | 4 mm | 2–7 mm |
 | Reset tab side (0 rear, 1 front) | 1 | 0–1 |
 | Moving fit clearance | 0.35 mm | 0.2–0.7 mm |
+| Both hook heights | 0 mm | 0–15 mm |
 | Wall offset | 68 mm | 12–240 mm |
 
 ## Moving mechanisms
@@ -298,6 +317,7 @@ A pivoting paddle guides successive marbles into alternate branches. Align outle
 | Paddle travel | 26 ° | 18–32 ° |
 | Exit slope | 14 ° | 8–24 ° |
 | Axle clearance | 0.35 mm | 0.2–0.8 mm |
+| Both hook heights | 0 mm | 0–15 mm |
 | Wall offset | 28 mm | 12–240 mm |
 
 ### Batch-release bucket
@@ -312,6 +332,7 @@ A counterweighted bucket holds a marble until the load tips it. The pivot locati
 | Pivot from lip | 16 mm | 10–24 mm |
 | Counterweight offset | 22 mm | 14–36 mm |
 | Axle clearance | 0.35 mm | 0.2–0.8 mm |
+| Both hook heights | 0 mm | 0–15 mm |
 | Wall offset | 28 mm | 12–240 mm |
 
 ### Hand-cranked screw lift
@@ -326,6 +347,7 @@ A hand crank turns an auger that carries marbles up to an elevated discharge. Th
 | Screw pitch | 26 mm | 18–45 mm |
 | Crank radius | 27 mm | 18–45 mm |
 | Axle clearance | 0.4 mm | 0.2–0.8 mm |
+| Both hook heights | 0 mm | 0–15 mm |
 | Wall offset | 50 mm | 12–240 mm |
 
 ### Pocket wheel
@@ -341,6 +363,7 @@ A marble enters a pocket and turns the rotor under its weight. The cover and ret
 | Inlet height above axle | 45 mm | 43–75 mm |
 | Outlet runout | 48 mm | 36–68 mm |
 | Moving fit clearance | 0.35 mm | 0.2–0.7 mm |
+| Both hook heights | 0 mm | 0–15 mm |
 | Wall offset | 28 mm | 12–240 mm |
 
 ### Flip-letter rail
@@ -357,4 +380,5 @@ A passing marble trips a hinged letter tile. Choose A–Z before export and rese
 | Rail length | 82 mm | 70–120 mm |
 | Rail fall | 11 mm | 5–20 mm |
 | Moving fit clearance | 0.35 mm | 0.2–0.7 mm |
+| Both hook heights | 0 mm | 0–15 mm |
 | Wall offset | 28 mm | 12–240 mm |

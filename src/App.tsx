@@ -47,7 +47,8 @@ import {
   directExample,
   gridFields,
   panelExample,
-  gradeField,
+  hookHeightField,
+  heightGridExample,
   boardFields,
   runFields,
   exits,
@@ -68,6 +69,7 @@ import {
   type Kind,
   type V3,
 } from './model'
+import { fitRailConnection, hookLayout, setHookHeights } from './hookHeights'
 import { useModels } from './useModels'
 import { Viewport, Thumbnail } from './Viewport'
 import {
@@ -82,6 +84,7 @@ import {
 import type { simulate } from './simulation'
 const exampleName = new URLSearchParams(location.search).get('example')
 const previousStorage =
+  exampleName === 'height-grid' ||
   exampleName === 'v6' ||
   exampleName === 'sidegrip' ||
   exampleName === 'row' ||
@@ -100,6 +103,7 @@ function initial() {
     if (raw) return readProject(JSON.parse(raw))
   } catch {}
   if (exampleName === 'sidegrip' || exampleName === 'feet') return directExample()
+  if (exampleName === 'height-grid') return heightGridExample()
   if (exampleName === 'row') return rowExample()
   if (exampleName === 'panels') return panelExample()
   if (exampleName === 'stunts') return stuntExample()
@@ -356,6 +360,11 @@ function App() {
       Math.round(project.settings.wallW * 0.32),
       Math.round(project.settings.wallH * 0.55),
     )
+    if (kind === 'straight') {
+      const { inlet, outlet } = hookLayout(b)
+      b.shape.hookInlet = inlet
+      b.shape.hookOutlet = outlet
+    }
     setProject((p) => ({ ...p, pieces: [...p.pieces, b] }))
     select(b.id)
     setTab('Geometry')
@@ -402,9 +411,21 @@ function App() {
       y: moving.y + sign * (u[1] - v[1] - (drop ? 18 : 0)),
       shape: { ...moving.shape, offset: depth },
     }
+    const updates =
+      moving.kind === 'straight' && !drop
+        ? fitRailConnection(
+            p,
+            changed,
+            models[moving.id],
+            upstream ? exit.pos : entry.pos,
+            upstream ? v : u,
+            other,
+          )
+        : new Map([[moving.id, changed]])
+    if (!updates) return
     return {
       ...p,
-      pieces: p.pieces.map((a) => (a.id === moving.id ? changed : a)),
+      pieces: p.pieces.map((a) => updates.get(a.id) ?? a),
       links: [
         ...p.links.filter((l) => (l.from !== s.id || (l.branch ?? 0) !== branch) && l.to !== d.id),
         { from: s.id, to: d.id, drop, branch },
@@ -557,6 +578,26 @@ function App() {
       )}
     </div>
   )
+  const supports = a && hookLayout(a)
+  const hookFields = a && supports && (
+    <>
+      {a.kind === 'straight' && (
+        <Numeric
+          f={{ ...hookHeightField, label: 'Inlet hook height' }}
+          value={supports.inlet}
+          change={(v) => edit(sel, setHookHeights(a, v, supports.outlet))}
+        />
+      )}
+      <Numeric
+        f={{
+          ...hookHeightField,
+          label: a.kind === 'straight' ? 'Outlet hook height' : 'Both hook heights',
+        }}
+        value={supports.outlet}
+        change={(v) => edit(sel, setHookHeights(a, supports.inlet, v))}
+      />
+    </>
+  )
   const normalField = (f: Field) =>
     f.key === 'letter' ? (
       <label key={f.key} className="numeric">
@@ -646,6 +687,14 @@ function App() {
               >
                 <Route />
                 Load V6 workshop
+              </button>
+              <button
+                onClick={() => {
+                  show('Load four-rail height grid')
+                  setMenu(false)
+                }}
+              >
+                <Route /> Load four-rail height grid
               </button>
               <button
                 onClick={() => {
@@ -918,11 +967,7 @@ function App() {
                       .map(normalField)}
                     {a.kind === 'straight' && (
                       <>
-                        <Numeric
-                          f={gradeField}
-                          value={a.shape.grade ?? gradeField.initial}
-                          change={(v) => edit(sel, { shape: { ...a.shape, grade: v } })}
-                        />
+                        {hookFields}
                         {g?.stations && (
                           <p className="help">
                             {g.incline?.toFixed(2)}° achieved ·{' '}
@@ -1056,7 +1101,10 @@ function App() {
                               if (!b) return
                               const result = joined(project, b, a, false, gap, branch)
                               if (result) setProject(result)
-                              else notify('Ports have incompatible directions or wall offsets.')
+                              else
+                                notify(
+                                  'Could not align these ports. Check direction, wall offset and available hook heights (0–15 mm).',
+                                )
                             }}
                           >
                             <Link2 />
@@ -1083,6 +1131,7 @@ function App() {
                 ) : (
                   <>
                     {normalField(offsetField)}
+                    {hookFields}
                     <p className="help">
                       Seat each hook in its listed slot. Lower the rear sockets over both pairs of
                       pins until they latch and rest on the support noses. Pinch the spring pins to
@@ -1388,19 +1437,21 @@ function App() {
                         ? blank()
                         : modal === 'Load V6 workshop'
                           ? directExample()
-                          : modal === 'Load Switchyard race'
-                            ? raceExample()
-                            : modal === 'Load single-row run'
-                              ? rowExample()
-                              : modal === 'Load four-by-two wall'
-                                ? panelExample()
-                                : modal === 'Load Loop and letters'
-                                  ? stuntExample()
-                                  : modal === 'Load Pegboard Grand Prix'
-                                    ? pegRaceExample()
-                                    : modal === 'Load Valley run'
-                                      ? valleyExample()
-                                      : example(),
+                          : modal === 'Load four-rail height grid'
+                            ? heightGridExample()
+                            : modal === 'Load Switchyard race'
+                              ? raceExample()
+                              : modal === 'Load single-row run'
+                                ? rowExample()
+                                : modal === 'Load four-by-two wall'
+                                  ? panelExample()
+                                  : modal === 'Load Loop and letters'
+                                    ? stuntExample()
+                                    : modal === 'Load Pegboard Grand Prix'
+                                      ? pegRaceExample()
+                                      : modal === 'Load Valley run'
+                                        ? valleyExample()
+                                        : example(),
                     )
                   }
                 >

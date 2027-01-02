@@ -499,7 +499,9 @@ function generateOnRow(
               a.label +
                 ' overlaps ' +
                 b.label +
-                '. Move the element to another slot row or increase its wall offset.',
+                (flat && h.directHooks
+                  ? '. Reduce the difference between the two hook heights.'
+                  : '. Move the element to another slot row or increase its wall offset.'),
             )
         }
     }

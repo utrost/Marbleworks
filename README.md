@@ -9,7 +9,7 @@ Design a wall-mounted marble run, watch a marble try it, and download the parts 
 ## Try a run
 
 1. Open the [V6 workshop](https://utrost.github.io/Marbleworks/?example=v6) and press **Release marble**. The 80 mm straight feeds the catch tray.
-2. Select a straight. In **Inspector → Geometry**, change the requested incline. The inspector shows the achievable angle and the two hook heights. Open **Mount** to see the panel and slot for each hook.
+2. Select a straight. In **Inspector → Geometry**, set the inlet and outlet hook heights in 1 mm steps from 0 to 15 mm. The inspector shows the resulting angle. Open **Mount** to see the panel and slot for each hook.
 3. Switch to **Front** to position pieces and **3D view** to check depth. Open **Layout checks** after moving a piece or changing its geometry.
 4. Choose **Export 3MF → Selected element** to print one assembly. Choose **Individual designs** for quantities or **Packed build plates** for printer-sized layouts. Open the files in your slicer and select your printer, material and supports.
 
@@ -33,6 +33,8 @@ The element library shows the functional pieces on their own. Use **Mounts** on 
 ### Four connected rails on one print plate
 
 [Download the two-colour V6 plate](https://utrost.github.io/Marbleworks/feet/v6-four-rails-two-colour.3mf). It contains four identical 80 mm rails and one hook of each height from 0 to 14 mm in 2 mm steps, arranged for a 220 × 220 mm bed. Open the 3MF as a project in OrcaSlicer and select your printer profile. Load black in filament slot 1 for the rails and flush height numerals. Load white in slot 2 for the hook bodies. Preview both colours before printing.
+
+[Open this four-rail layout in the designer](https://utrost.github.io/Marbleworks/?example=height-grid) to edit the heights, run a marble or export the parts list. Aligning another straight keeps its slope and can raise or lower the connected straight run together to fit the next pair of hooks.
 
 Use eight consecutive slots on one horizontal row, 40 mm apart. From the inlet, mount the hooks in pairs **14/12 → 10/8 → 6/4 → 2/0 mm**, with one rail per pair. This makes a continuous 320 mm run at about 2.86°. The taller hooks have been checked against the sockets in CAD and await a physical load test.
 
