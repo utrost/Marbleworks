@@ -5,6 +5,7 @@ import {
   designKey,
   settingsFor,
   universalFeet,
+  requireDirectHooks,
   type Piece,
   type Project,
   type Models,
@@ -175,6 +176,11 @@ export function threeMF(items: Item[]) {
   })
 }
 export function makeExport(mode: ExportMode, p: Project, models: Models, selected: string) {
+  requireDirectHooks(p.settings)
+  return makeExportForMount(mode, p, models, selected)
+}
+
+export function makeExportForMount(mode: ExportMode, p: Project, models: Models, selected: string) {
   const pieces = isSelectedExport(mode) ? p.pieces.filter((a) => a.id === selected) : p.pieces
   if (!pieces.length) throw Error('Choose an element to export.')
   if (mode === 'element' || mode === 'hardware') {

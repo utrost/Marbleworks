@@ -3,6 +3,7 @@ import { ShapeUtils, Vector2 } from 'three'
 import { mechanism, skadisMount, tooling, type Extra } from './mechanics'
 import {
   universalFeet,
+  requireDirectHooks,
   settingsFor,
   type Piece,
   type Numbers,
@@ -15,7 +16,12 @@ import { mountDirect } from './directMount'
 import { mountUniversal } from './feet'
 import { racePart } from './raceParts'
 
-export function generate(api: ManifoldToplevel, p: Piece, settings: Numbers): Geometry {
+export function generate(api: ManifoldToplevel, p: Piece, settings: Numbers) {
+  requireDirectHooks(settingsFor(p, settings))
+  return generateForMount(api, p, settings)
+}
+
+export function generateForMount(api: ManifoldToplevel, p: Piece, settings: Numbers): Geometry {
   for (const lowerBy of [0, 20, 40]) {
     try {
       return generateOnRow(api, p, settings, lowerBy)

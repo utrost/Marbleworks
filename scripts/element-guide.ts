@@ -116,18 +116,11 @@ for (const [group, items] of groups) {
       '| Control | Default | Range |',
       '| --- | ---: | ---: |',
     )
-    for (const f of definition.fields)
-      lines.push(
-        row(
-          f,
-          defaults[f.key],
-          kind === 'straight' && f.key === 'fall'
-            ? 'Vertical drop (magnetic or legacy mount)'
-            : f.label,
-        ),
-      )
-    if (kind === 'straight')
-      lines.push(row(gradeField, gradeField.initial, 'Requested incline (universal feet)'))
+    for (const f of definition.fields) {
+      if (kind === 'straight' && f.key === 'fall') continue
+      lines.push(row(f, defaults[f.key]))
+    }
+    if (kind === 'straight') lines.push(row(gradeField, gradeField.initial))
     lines.push(row(offsetField, defaults.offset), '')
   }
 }

@@ -26,11 +26,11 @@ import {
   type Geometry,
   type Kind,
   type Project,
-} from '../src/model'
+} from './fixtures/legacy-model'
 import { panelLayout, sizeGrid } from '../src/panels'
-import { generate } from '../src/geometry'
+import { generateForMount as generate } from '../src/geometry'
 import { simulate } from '../src/simulation'
-import { makeExport, pack, sizeOf } from '../src/export'
+import { makeExportForMount as makeExport, pack, sizeOf } from '../src/export'
 import { possibleOverlaps, intersecting } from '../src/interference'
 const api = await Module()
 api.setup()

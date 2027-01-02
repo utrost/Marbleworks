@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import Module from 'manifold-3d'
 import { unzipSync, strFromU8 } from 'fflate'
-import { generate } from '../src/geometry'
-import { makeExport } from '../src/export'
+import { generateForMount as generate } from '../src/geometry'
+import { makeExportForMount as makeExport } from '../src/export'
 import {
   blank,
   catalog,
@@ -18,7 +18,7 @@ import {
   stuntExample,
   type Geometry,
   type Kind,
-} from '../src/model'
+} from './fixtures/legacy-model'
 import { simulate } from '../src/simulation'
 const api = await Module()
 api.setup()
@@ -83,7 +83,7 @@ test('side trial uses exterior buttons, an upright print and removable positive 
   assert.deepEqual(bare.vertices, back.parts![0].printGeometry!.vertices)
   assert.equal(g.stations![0].fixed, true)
   assert.equal(back.stations![1].fixed, true)
-  const files = unzipSync(readFileSync('public/feet/wall-side-fit-kit.zip'))
+  const files = unzipSync(readFileSync('tests/fixtures/wall-side-fit-kit.zip'))
   const xml = strFromU8(unzipSync(files['plate-1.3mf'])['3D/3dmodel.model'])
   assert.equal(xml.match(/<item /g)?.length, 6)
   assert.match(strFromU8(files['parts-list.txt']), /2 × Top-release keeper/)

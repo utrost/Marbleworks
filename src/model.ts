@@ -380,7 +380,7 @@ export function piece(kind: Kind, x = 0, y = 0): Piece {
     overrides: {},
   }
 }
-export const blank = (mount: 'v6' | 'compact' = 'v6'): Project => ({
+export const blank = (): Project => ({
   version: 1,
   name: 'Untitled run',
   settings: {
@@ -392,7 +392,7 @@ export const blank = (mount: 'v6' | 'compact' = 'v6'): Project => ({
     feet: 1,
     inlineFeet: 1,
     sideGrip: 0,
-    directHooks: Number(mount === 'v6'),
+    directHooks: 1,
     wallW: 760,
     wallH: 560,
   },
@@ -400,8 +400,8 @@ export const blank = (mount: 'v6' | 'compact' = 'v6'): Project => ({
   links: [],
 })
 export function example(): Project {
-  const p = blank('compact')
-  Object.assign(p.settings, { skadis: 0, wallW: 400, wallH: 270, releaseCount: 1 })
+  const p = blank()
+  p.settings.releaseCount = 1
   p.name = 'Switchback Studio'
   const add = (
     kind: Kind,
@@ -412,18 +412,18 @@ export function example(): Project {
     inward = false,
     shape: Numbers = {},
   ) => {
-    const a = piece(kind, x, y)
+    const a = piece(kind, x + 120, y + 100)
     Object.assign(a, { direction: d, inward })
     Object.assign(a.shape, { offset }, shape)
     if (p.pieces.length) p.links.push({ from: p.pieces.at(-1)!.id, to: a.id, drop: false })
     p.pieces.push(a)
   }
   add('start', 58, 218)
-  add('straight', 110, 208)
+  add('drop', 110, 208, 1, 28, false, { length: 130, fall: 23 })
   add('turn', 240, 185, 1, 28, false, { fall: 28 })
   add('wave', 240, 157, -1, 72, false, { fall: 36, amplitude: 4 })
   add('turn', 85, 121, -1, 72, true, { fall: 28 })
-  add('straight', 85, 93, 1, 28, false, { length: 150, fall: 27 })
+  add('drop', 85, 93, 1, 28, false, { length: 150, fall: 27 })
   add('catch', 235, 66)
   return p
 }
@@ -478,14 +478,13 @@ export interface Geometry {
 export const exits = (g?: Geometry): Port[] =>
   [g?.outlet, g?.alternate].filter((v): v is Port => !!v)
 export function raceExample(): Project {
-  const p = blank('compact')
-  p.settings.feet = 0
+  const p = blank()
   p.name = 'Switchyard race'
   const gate = piece('turnout', 380, 380),
     reach = gate.shape.arm + 18,
     floor = -64 - reach * Math.tan((gate.shape.slope * Math.PI) / 180)
   const stairs = piece('stairs', 380 + reach, 380 + floor),
-    bypass = piece('straight', 380 - reach, 380 + floor)
+    bypass = piece('drop', 380 - reach, 380 + floor)
   bypass.direction = -1
   Object.assign(bypass.shape, { length: 128, fall: 27 })
   const right = piece(
@@ -502,10 +501,10 @@ export function raceExample(): Project {
     { from: stairs.id, to: right.id, drop: false },
     { from: bypass.id, to: left.id, drop: false },
   ]
-  return convertToFeet(p)
+  return p
 }
 export function valleyExample(): Project {
-  const p = blank('compact')
+  const p = blank()
   p.name = 'Valley run'
   p.settings.releaseCount = 1
   let x = 112,
@@ -524,10 +523,10 @@ export function valleyExample(): Project {
   return p
 }
 export function rowExample(): Project {
-  const p = blank('compact')
+  const p = blank()
   p.name = 'Single-row run'
   p.settings.releaseCount = 1
-  let x = 132,
+  let x = 144,
     y = 320,
     depth = 36
   for (const kind of ['start', 'laneshift', 'tunnel', 'catch'] as const) {
@@ -544,7 +543,7 @@ export function rowExample(): Project {
   return p
 }
 export function pegRaceExample(): Project {
-  const p = blank('compact')
+  const p = blank()
   p.name = 'Pegboard Grand Prix'
   let x = 186,
     y = 330
@@ -560,7 +559,7 @@ export function pegRaceExample(): Project {
   return p
 }
 export function stuntExample(): Project {
-  const p = blank('compact')
+  const p = blank()
   p.name = 'Loop and letters'
   p.settings.releaseCount = 1
   const loop = piece('loop', 126, 422)
@@ -581,33 +580,6 @@ export function stuntExample(): Project {
   p.links = p.pieces.slice(1).map((a, i) => ({ from: p.pieces[i].id, to: a.id, drop: false }))
   return p
 }
-export function feetExample(): Project {
-  const p = blank('compact')
-  p.name = 'Universal feet workshop'
-  p.settings.releaseCount = 1
-  const length = 200,
-    span = 120,
-    slope = 6 / span
-  const cos = 1 / Math.hypot(1, slope),
-    run = length * cos,
-    drop = run * slope
-  // Put the first pair exactly over two standard bases with marked 6 and 0 mm feet.
-  const row = 260,
-    highX = 240,
-    inset = (run - span) / 2
-  const startX = highX - inset
-  const startY = row - 4 + 6 + slope * inset + (p.settings.thickness + 11.4) / cos
-  const first = piece('straight', startX, startY),
-    second = piece('straight', startX + run, startY - drop)
-  for (const a of [first, second]) Object.assign(a.shape, { length, grade: 2.9 })
-  const tray = piece('catch', startX + 2 * run, startY - 2 * drop)
-  p.pieces = [first, second, tray]
-  p.links = [
-    { from: first.id, to: second.id, drop: false },
-    { from: second.id, to: tray.id, drop: false },
-  ]
-  return p
-}
 export function directExample(): Project {
   const p = blank()
   p.name = 'V6 direct-hook workshop'
@@ -620,53 +592,11 @@ export function directExample(): Project {
   p.links = [{ from: rail.id, to: tray.id, drop: false }]
   return p
 }
-export function sideGripExample(): Project {
-  const p = blank('compact')
-  p.name = 'Wall-side clip trial'
-  p.settings.sideGrip = 1
-  p.settings.releaseCount = 1
-  const rail = piece('straight', 260, 279)
-  Object.assign(rail.shape, { length: 80, grade: 3.6 })
-  const tray = piece('catch', 339.72, 272.68)
-  p.pieces = [rail, tray]
-  p.links = [{ from: rail.id, to: tray.id, drop: false }]
-  return p
-}
 export function panelExample(): Project {
-  const p = feetExample()
+  const p = directExample()
   p.name = 'Four by two · seam run'
-  p.settings = sizeGrid({ ...p.settings, columns: 4, rows: 2, gapX: 10, gapY: 10 })
-  for (const a of p.pieces) a.x += 450
-  return p
-}
-export function mountingSettings(s: Numbers, skadis: number, feet: number): Numbers {
-  if (!skadis || !feet) s = { ...s, sideGrip: 0, directHooks: 0 }
-  if (!skadis) {
-    const wallW = s.steelW ?? s.panelW,
-      wallH = s.steelH ?? s.panelH
-    return { ...s, skadis, feet, wallW, wallH, steelW: wallW, steelH: wallH }
-  }
-  if (s.skadis) return sizeGrid({ ...s, skadis, feet })
-  // A steel-only project uses its original wall dimensions for its first panel.
-  const panel: Numbers = s.steelW === undefined ? { panelW: s.wallW, panelH: s.wallH } : {}
-  return sizeGrid({ ...s, ...panel, skadis, feet, steelW: s.wallW, steelH: s.wallH })
-}
-export function convertToFeet(project: Project, sideGrip = false, direct = false): Project {
-  const p = structuredClone(project)
-  p.settings = {
-    ...mountingSettings(p.settings, 1, 1),
-    inlineFeet: 1,
-    sideGrip: Number(sideGrip),
-    directHooks: Number(direct),
-  }
-  for (const a of p.pieces)
-    if (!universalFeet(project.settings) && a.kind === 'straight') {
-      a.shape.grade = Math.min(
-        gradeField.max,
-        (Math.atan2(a.shape.fall, a.shape.length) * 180) / Math.PI,
-      )
-      a.shape.length = Math.min(240, Math.hypot(a.shape.length, a.shape.fall))
-    }
+  p.settings = sizeGrid({ ...p.settings, columns: 4, rows: 2 })
+  for (const a of p.pieces) a.x += 440
   return p
 }
 export type Models = Record<string, Geometry>
@@ -709,7 +639,7 @@ export function compatible(a: Port, b: Port) {
     a.dir.reduce((sum, v, i) => sum + v * b.dir[i], 0) > 0.88
   )
 }
-export function readProject(value: unknown): Project {
+export function parseProject(value: unknown): Project {
   if (!value || typeof value !== 'object') throw Error('Choose a Marbleworks project JSON file.')
   const p = value as Project
   if (
@@ -805,4 +735,21 @@ export function readProject(value: unknown): Project {
   )
     throw Error('Invalid connection in project.')
   return p
+}
+
+export function readProject(value: unknown): Project {
+  const p = parseProject(value)
+  requireDirectHooks(p.settings)
+  return p
+}
+
+export function requireDirectHooks(s: Numbers) {
+  if (
+    s.directHooks !== 1 ||
+    s.skadis !== 1 ||
+    s.feet !== 1 ||
+    s.inlineFeet !== 1 ||
+    s.sideGrip !== 0
+  )
+    throw Error('This project uses a retired mount. Open a V6 project file.')
 }

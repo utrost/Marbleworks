@@ -8,8 +8,14 @@ import { makeExport } from '../src/export'
 import {
   aligned,
   blank,
-  convertToFeet,
   directExample,
+  example,
+  raceExample,
+  rowExample,
+  pegRaceExample,
+  stuntExample,
+  valleyExample,
+  panelExample,
   piece,
   readProject,
   type V3,
@@ -57,7 +63,7 @@ test('exported rail and both free-state hooks reproduce the physical fit referen
     ['hardware', 'pair'],
     ['element', 'rail'],
   ] as const) {
-    const reference = meshes(readFileSync('public/feet/direct-hook-v6-' + file + '.3mf'))
+    const reference = meshes(readFileSync('static/feet/direct-hook-v6-' + file + '.3mf'))
     const actual = meshes(makeExport(mode, p, { [rail.id]: g }, rail.id).bytes, mode === 'element')
     assert.equal(actual.length, reference.length)
     for (const [i, solid] of actual.entries()) {
@@ -117,12 +123,13 @@ test('V6 workshop seats on two slots, reverses incline with the same rail print 
   }
 })
 
-test('direct-hook slots can span panels and older saved layouts opt in explicitly', () => {
-  const legacy = blank('compact')
+test('direct-hook slots can span panels and imports require V6', () => {
+  const legacy = blank()
   legacy.pieces = [piece('straight', 300, 300)]
   delete legacy.settings.directHooks
-  assert.equal(readProject(legacy).settings.directHooks, 0)
-  assert.equal(convertToFeet(legacy, false, true).settings.directHooks, 1)
+  assert.throws(() => readProject(legacy), /retired mount/)
+  assert.throws(() => generate(api, legacy.pieces[0], legacy.settings), /retired mount/)
+  assert.throws(() => makeExport('plates', legacy, {}, ''), /retired mount/)
   assert.equal(readProject(directExample()).settings.directHooks, 1)
   const s = sizeGrid({ ...blank().settings, columns: 4, rows: 2 })
   const sites = directPair(s, 760, 260, 120)
@@ -131,4 +138,46 @@ test('direct-hook slots can span panels and older saved layouts opt in explicitl
     ['A1', 'B1'],
   )
   assert.equal(sites[1].x - sites[0].x, 120)
+})
+
+test('all published examples have V6 hooks, clear mounts and aligned connections', () => {
+  for (const build of [
+    directExample,
+    example,
+    raceExample,
+    rowExample,
+    pegRaceExample,
+    stuntExample,
+    valleyExample,
+    panelExample,
+  ]) {
+    const p = readProject(build())
+    const models = Object.fromEntries(p.pieces.map((a) => [a.id, generate(api, a, p.settings)]))
+    const hardware = Object.values(models).flatMap((g) =>
+      g.parts!.filter((part) => part.wallHardware),
+    )
+    assert.equal(hardware.length, p.pieces.length * 2, p.name)
+    assert.ok(
+      hardware.every((part) => part.label?.startsWith('V6 direct hook')),
+      p.name,
+    )
+    assert.deepEqual(
+      intersecting(
+        api,
+        possibleOverlaps(p.pieces, models),
+        p.pieces.map((a) => ({ ...a, g: models[a.id] })),
+      ),
+      [],
+      p.name,
+    )
+    for (const link of p.links) {
+      const a = p.pieces.find((v) => v.id === link.from)!,
+        b = p.pieces.find((v) => v.id === link.to)!
+      assert.ok(aligned(a, models[a.id], b, models[b.id], link.drop, link.branch), p.name)
+    }
+    if (build === rowExample)
+      assert.ok(
+        Object.values(models).every((g) => g.stations!.every((s) => s.base.slots[0][1] === 300)),
+      )
+  }
 })
