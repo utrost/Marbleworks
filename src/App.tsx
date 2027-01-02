@@ -1116,6 +1116,11 @@ function App() {
                     <a href="./feet/direct-hook-v6-pair.3mf" download>
                       Download V6 reference hooks (0 + 2 mm)
                     </a>
+                    <p>
+                      <a href="./feet/v6-four-rails-two-colour.3mf" download>
+                        Download four rails + eight height-marked hooks (two-colour 3MF)
+                      </a>
+                    </p>
                   </>
                 )}
                 <div className="section-title print-title">
