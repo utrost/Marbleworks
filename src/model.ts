@@ -614,7 +614,8 @@ export function directExample(): Project {
   p.settings.releaseCount = 1
   const rail = piece('straight', 280, 263)
   Object.assign(rail.shape, { length: 80, grade: 2.9 })
-  const tray = piece('catch', 359.95, 258.83)
+  // Allow the tilted channel lips to clear the upright mouth of the tray.
+  const tray = piece('catch', 360.45, 258.83)
   p.pieces = [rail, tray]
   p.links = [{ from: rail.id, to: tray.id, drop: false }]
   return p

@@ -15,6 +15,7 @@ import {
   type V3,
 } from '../src/model'
 import { directPair, sizeGrid } from '../src/panels'
+import { intersecting, possibleOverlaps } from '../src/interference'
 import { simulate } from '../src/simulation'
 
 const api = await Module()
@@ -83,6 +84,15 @@ test('V6 workshop seats on two slots, reverses incline with the same rail print 
   )
   assert.equal(stations[1].pivot[0] - stations[0].pivot[0], 40)
   assert.ok(aligned(rail, g, tray, end, false))
+  const models = { [rail.id]: g, [tray.id]: end }
+  assert.deepEqual(
+    intersecting(
+      api,
+      possibleOverlaps(p.pieces, models),
+      p.pieces.map((a) => ({ ...a, g: models[a.id] })),
+    ),
+    [],
+  )
   const reverse = { ...rail, id: 'reverse', direction: -1 as const, x: 560 }
   const back = generate(api, reverse, p.settings)
   assert.deepEqual(
