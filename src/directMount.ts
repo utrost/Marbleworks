@@ -1,6 +1,6 @@
 import type { Manifold } from 'manifold-3d'
 import type { FootStation, Numbers, Piece, V3 } from './model'
-import { gradeField } from './model'
+import { hookLayout } from './hookHeights'
 import type { Extra } from './mechanics'
 import { directPair } from './panels'
 import { directHook, ledge, pinWidth, slotDatum, type CadTools } from './directHook'
@@ -45,24 +45,18 @@ export function mountDirect(
 ) {
   const straight = p.kind === 'straight',
     length = p.shape.length
-  const span = straight ? Math.max(40, Math.min(120, 40 * Math.floor((length - 12) / 40))) : 40
-  const rise = straight
-    ? Math.round(span * Math.tan(((p.shape.grade ?? gradeField.initial) * Math.PI) / 180))
-    : 0
-  const angle = -p.direction * Math.atan2(rise, span),
-    cos = Math.cos(angle),
+  const { inlet, outlet, span, angle, centerX, rowOffset } = hookLayout(p)
+  const cos = Math.cos(angle),
     sin = Math.sin(angle)
-  const baseX = straight ? (p.direction * length * cos) / 2 : anchor[0]
-  const targetY = straight ? -Math.abs(length * sin) / 2 : anchor[1]
   const pair = directPair(
     h,
-    p.x + baseX,
-    p.y + targetY + slotDatum - ledge - rise / 2 - (straight ? 2 : 0) - lowerBy,
+    p.x + (straight ? centerX : anchor[0]),
+    p.y + (straight ? 0 : anchor[1]) + rowOffset - lowerBy,
     span,
   )
   const xs = pair.map((s) => s.x - p.x)
   const datum = pair[0].y - p.y - slotDatum
-  const heights = p.direction === 1 ? [rise, 0] : [0, rise]
+  const heights = p.direction === 1 ? [inlet, outlet] : [outlet, inlet]
   const seats = heights.map((v) => datum + ledge + v)
   const midX = (xs[0] + xs[1]) / 2
   // Local Y=0 is the central rolling floor; the reference underside lies 2 mm lower.

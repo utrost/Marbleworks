@@ -304,6 +304,9 @@ export const dimensions = [
   field('bedZ', 'Build height', 250, 40, 1200),
 ]
 export const gradeField = field('grade', 'Requested incline', 3, 0, 25, '°', 0.1)
+export const hookHeightField = field('hookOutlet', 'Hook height', 0, 0, 15)
+export const validHookHeight = (height: number) =>
+  Number.isInteger(height) && height >= hookHeightField.min && height <= hookHeightField.max
 export const universalFeet = (s: Numbers) => s.skadis === 1 && s.feet === 1
 export const offsetField = field('offset', 'Wall offset', 28, 12, 240)
 export const packingFields = [
@@ -592,6 +595,22 @@ export function directExample(): Project {
   p.links = [{ from: rail.id, to: tray.id, drop: false }]
   return p
 }
+export function heightGridExample(): Project {
+  const p = directExample()
+  const [rail, tray] = p.pieces
+  const rails = [12, 8, 4, 0].map((outlet, i) => ({
+    ...rail,
+    id: newPieceId(),
+    x: rail.x + i * 80,
+    y: rail.y + outlet,
+    shape: { ...rail.shape, hookInlet: outlet + 2, hookOutlet: outlet },
+  }))
+  tray.x += 240
+  p.name = 'Four rails and catch tray'
+  p.pieces = [...rails, tray]
+  p.links = rails.map((r, i) => ({ from: r.id, to: p.pieces[i + 1].id, drop: false }))
+  return p
+}
 export function panelExample(): Project {
   const p = directExample()
   p.name = 'Four by two · seam run'
@@ -612,6 +631,8 @@ export const designKey = (p: Piece, s: Numbers) =>
           s.sideGrip ?? 0,
           s.directHooks ?? 0,
           p.shape.grade ?? gradeField.initial,
+          p.shape.hookInlet,
+          p.shape.hookOutlet,
         ]
       : 0,
     s.skadis
@@ -713,6 +734,9 @@ export function parseProject(value: unknown): Project {
     ids.add(a.id)
     if (
       (a.shape.grade !== undefined && !valid(a.shape.grade, gradeField)) ||
+      (a.shape.hookInlet !== undefined &&
+        (a.kind !== 'straight' || !validHookHeight(a.shape.hookInlet))) ||
+      (a.shape.hookOutlet !== undefined && !validHookHeight(a.shape.hookOutlet)) ||
       ![...catalog[a.kind].fields, offsetField].every((f) => valid(a.shape[f.key], f)) ||
       !Object.entries(a.overrides).every(([k, n]) =>
         physical.some((f) => f.key === k && valid(n, f)),

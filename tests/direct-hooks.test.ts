@@ -7,8 +7,10 @@ import { generate } from '../src/geometry'
 import { makeExport } from '../src/export'
 import {
   aligned,
+  world,
   blank,
   directExample,
+  heightGridExample,
   example,
   raceExample,
   rowExample,
@@ -20,6 +22,7 @@ import {
   readProject,
   type V3,
 } from '../src/model'
+import { fitRailConnection, setHookHeights } from '../src/hookHeights'
 import { directPair, sizeGrid } from '../src/panels'
 import { intersecting, possibleOverlaps } from '../src/interference'
 import { simulate } from '../src/simulation'
@@ -143,6 +146,7 @@ test('direct-hook slots can span panels and imports require V6', () => {
 test('all published examples have V6 hooks, clear mounts and aligned connections', () => {
   for (const build of [
     directExample,
+    heightGridExample,
     example,
     raceExample,
     rowExample,
@@ -180,4 +184,101 @@ test('all published examples have V6 hooks, clear mounts and aligned connections
         Object.values(models).every((g) => g.stations!.every((s) => s.base.slots[0][1] === 300)),
       )
   }
+})
+
+test('V6 hook grid accepts every integer height, preserves slots, and rejects invalid imports', () => {
+  const p = directExample()
+  for (const a of p.pieces) {
+    const initial = generate(api, a, p.settings).stations!.map((s) => s.base)
+    for (let height = 0; height <= 15; height++) {
+      const changed = setHookHeights(a, height, height)
+      const g = generate(api, changed, p.settings)
+      assert.deepEqual(
+        g.stations!.map((s) => s.height),
+        [height, height],
+      )
+      assert.deepEqual(
+        g.stations!.map((s) => s.base),
+        initial,
+      )
+      assert.equal(
+        readProject({ ...p, pieces: [changed], links: [] }).pieces[0].shape.hookOutlet,
+        height,
+      )
+    }
+  }
+  for (const key of ['hookInlet', 'hookOutlet']) {
+    for (const value of [-1, 0.5, 16]) {
+      const bad = structuredClone(p)
+      bad.pieces[0].shape[key] = value
+      assert.throws(() => readProject(bad), /dimensions/)
+    }
+  }
+})
+
+test('connecting four 80 mm rails raises the run on the same row and exports its actual hooks', async () => {
+  const p = directExample()
+  const [first, tray] = p.pieces
+  p.pieces = [first]
+  p.links = []
+  for (let i = 1; i < 4; i++) {
+    const last = p.pieces[i - 1]
+    const g = generate(api, last, p.settings)
+    const next = { ...first, id: 'rail-' + i }
+    const model = generate(api, next, p.settings)
+    const updates = fitRailConnection(
+      p,
+      next,
+      model,
+      model.inlet!.pos,
+      world(last, g.outlet!.pos),
+      last,
+    )
+    assert.ok(updates)
+    p.pieces = [...p.pieces, next].map((a) => updates.get(a.id) ?? a)
+    p.links.push({ from: last.id, to: next.id, drop: false })
+  }
+  tray.x += 240
+  p.links.push({ from: p.pieces[3].id, to: tray.id, drop: false })
+  p.pieces.push(tray)
+  const models = Object.fromEntries(p.pieces.map((a) => [a.id, generate(api, a, p.settings)]))
+  assert.deepEqual(
+    p.pieces.map((a) => models[a.id].stations!.map((s) => s.height)),
+    [
+      [14, 12],
+      [10, 8],
+      [6, 4],
+      [2, 0],
+      [0, 0],
+    ],
+  )
+  for (const [i, a] of p.pieces.slice(0, 4).entries()) {
+    const next = p.pieces[i + 1]
+    assert.ok(aligned(a, models[a.id], next, models[next.id], false))
+  }
+  const manifest = strFromU8(unzipSync(makeExport('parts', p, models, '').bytes)['parts-list.txt'])
+  for (const height of [2, 4, 6, 8, 10, 12, 14])
+    assert.ok(manifest.includes('1 × V6 direct hook ' + height + ' mm'))
+  assert.ok(manifest.includes('3 × V6 direct hook 0 mm'))
+  const sim = await simulate(p, models)
+  try {
+    let f = sim.step()
+    while (f.status === 'Rolling' && f.time < 8) f = sim.step()
+    assert.equal(f.trays[0], tray.id)
+  } finally {
+    sim.free()
+  }
+})
+
+test('a fifth rail cannot connect when the hook grid is exhausted on that slot row', () => {
+  const p = heightGridExample()
+  p.pieces.pop()
+  p.links.pop()
+  const last = p.pieces[3]
+  const end = generate(api, last, p.settings).outlet!
+  const next = { ...last, id: 'rail-5' }
+  const g = generate(api, next, p.settings)
+  const before = structuredClone(p)
+  assert.equal(fitRailConnection(p, next, g, g.inlet!.pos, world(last, end.pos), last), undefined)
+  assert.deepEqual(p, before)
 })

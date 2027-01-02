@@ -1,5 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
-import { catalog, gradeField, offsetField, piece, type Field, type Kind } from '../src/model'
+import { catalog, hookHeightField, offsetField, piece, type Field, type Kind } from '../src/model'
+
+import { hookLayout } from '../src/hookHeights'
 
 const notes: Record<Kind, string> = {
   start:
@@ -105,7 +107,8 @@ for (const [group, items] of groups) {
   lines.push('## ' + group, '')
   for (const kind of items) {
     const definition = catalog[kind],
-      defaults = piece(kind).shape
+      element = piece(kind),
+      defaults = element.shape
     lines.push(
       '### ' + definition.name,
       '',
@@ -120,7 +123,13 @@ for (const [group, items] of groups) {
       if (kind === 'straight' && f.key === 'fall') continue
       lines.push(row(f, defaults[f.key]))
     }
-    if (kind === 'straight') lines.push(row(gradeField, gradeField.initial))
+    if (kind === 'straight') {
+      const { inlet, outlet } = hookLayout(element)
+      lines.push(
+        row(hookHeightField, inlet, 'Inlet hook height'),
+        row(hookHeightField, outlet, 'Outlet hook height'),
+      )
+    } else lines.push(row(hookHeightField, 0, 'Both hook heights'))
     lines.push(row(offsetField, defaults.offset), '')
   }
 }

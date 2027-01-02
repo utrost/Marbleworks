@@ -25,7 +25,7 @@ The project supplies hardware defaults. A piece stores its own shape and optiona
 
 **V6 direct hooks.** All projects use two independently printed one-piece hooks per element. Each occupies one slot. The element has two vertical sockets behind the running surface. The 4.5 mm wide hook has a rigid cheek and a spring pin that latches over the socket. A reinforced support nose carries the socket from below. A rear lip, upper latch and lower bearing surface secure the hook to the panel. The print export uses the free spring profile. The installed preview represents the compressed pin.
 
-The 80 mm reference rail uses an 18 mm wide channel for a 16 mm marble, with the channel center 28 mm from the wall. Its 5.2 and 6.4 mm wide eyes share a 4.2 mm depth. The rail prints channel up and the hooks print on their broad faces. Straight socket spacing follows the 40 mm slot pitch up to 120 mm. The higher hook adds a whole-millimeter rise based on this spacing and the requested angle. The inspector reports the achieved incline. A fixed-shape element uses two level hooks and structural connections to its rear sockets.
+The 80 mm reference rail uses an 18 mm wide channel for a 16 mm marble, with the channel center 28 mm from the wall. Its 5.2 and 6.4 mm wide eyes share a 4.2 mm depth. The rail prints channel up and the hooks print on their broad faces. Straight socket spacing follows the 40 mm slot pitch up to 120 mm. Each straight has independent inlet and outlet hook heights from 0 to 15 mm in 1 mm steps. The inspector reports the incline from their difference and support spacing. Fixed-shape elements use one shared height for both hooks. Saved projects with only a requested angle use the nearest available rise, limited to 15 mm. Steep combinations that interfere with the sockets trigger the mounting check.
 
 ![Wall-facing view of the V6 straight lifted above its two direct hooks](images/v6-direct-hooks.png)
 
@@ -33,7 +33,7 @@ The 80 mm reference rail uses an 18 mm wide channel for a 16 mm marble, with the
 
 ## Placement and connection checks
 
-The editor keeps explicit upstream-to-downstream links, including the outlet branch on a turnout. Drag near a compatible end to snap, or select a downstream element under **Placement & connections**. Alignment also adjusts the moving element’s depth within the permitted offset.
+The editor keeps explicit upstream-to-downstream links, including the outlet branch on a turnout. Drag near a compatible end to snap, or select a downstream element under **Placement & connections**. Alignment also adjusts the moving element’s depth within the permitted offset. For a straight joint the designer tries integer hook pairs on physical slot rows while preserving the moving rail’s slope. If necessary it shifts all hook heights of a connected straight run together. A run attached to a fixed-shape element retains its elevation.
 
 A normal joint requires matching port modes, compatible widths and travel directions, and endpoints less than 1 mm apart in 3D. A deliberate drop is initially aligned with an 18 mm fall. Its check allows up to 150 mm of fall with less than 5 mm of sideways displacement in the X–Z plane. Moving or resizing an element rechecks its recorded joints. Layout checks also report overlapping solids, bounds and print-fit problems. A seam warning can still be explored in simulation.
 
