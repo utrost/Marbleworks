@@ -57,7 +57,7 @@ console.log(Object.keys(archive).join('\n'))
 
 const loadTests: Record<string, Uint8Array> = {}
 for (const kind of ['funnel', 'lift'] as const) {
-  const test = blank()
+  const test = blank('compact')
   if (kind === 'funnel') test.settings.bedMargin = 16
   const track = piece(kind, 300, 300)
   test.name = kind + ' mounting test'

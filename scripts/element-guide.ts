@@ -7,7 +7,7 @@ const notes: Record<Kind, string> = {
   catch:
     'A widening tray with an end stop receives the marble. Connect it after the last track to record a successful catch.',
   straight:
-    'Use two feet of different heights to set the slope. Reversing the incline swaps the support heights and reuses the same symmetric rail.',
+    'Use two V6 hooks of different heights to set the slope. Reversing the incline swaps the support heights and reuses the same rail print.',
   drop: 'A steep chute spends height over a short horizontal distance. Use a receiving track below the outlet for a deliberate drop.',
   turn: 'A half turn sends the marble back along the wall in the other direction. Its radius determines the depth needed in front of the board.',
   valley:
@@ -74,7 +74,7 @@ if (new Set(kinds).size !== kinds.length || kinds.length !== Object.keys(catalog
 const lines = [
   '# Element directory',
   '',
-  'All 24 elements are shown with their default dimensions with their separate wall hardware hidden. Each image is a screenshot of the designer’s library preview. Measurements are in millimeters unless another unit is shown. A field’s range is an input limit. Combinations still have to pass the geometry and printer checks.',
+  'All 24 elements are shown at their default dimensions with V6 rear sockets. The separate direct hooks are hidden in the library. Each image is a screenshot of the designer’s library preview. Measurements are in millimeters unless another unit is shown. A field’s range is an input limit. Combinations still have to pass the geometry and printer checks.',
   '',
   '[Designer guide](../../README.md) · [Specification](../SPECIFICATION.md)',
   '',

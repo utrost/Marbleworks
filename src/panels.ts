@@ -14,7 +14,7 @@ export interface BaseSite {
 }
 export interface BaseAddress {
   panel: string
-  slots: [V3, V3]
+  slots: V3[]
 }
 export function panelLayout(s: Numbers): Panel[] {
   if (!s.skadis) return [{ id: '', x: 0, y: 0, width: s.wallW, height: s.wallH }]
@@ -51,6 +51,39 @@ export function boardSlots(s: Numbers): V3[] {
       for (let x = r.first; x <= r.last; x += 40) slots.push([x, r.y, 0])
   return slots
 }
+// A direct hook takes one slot. Each end must have board material under
+// its heel and above its latch, even when the other end is on another panel.
+export function directPair(s: Numbers, x: number, y: number, span: number): [BaseSite, BaseSite] {
+  const sites: BaseSite[] = []
+  for (const panel of panelLayout(s)) {
+    if (x + span / 2 + 40 < panel.x || x - span / 2 - 40 > panel.x + panel.width) continue
+    for (const row of slotRows(s, panel)) {
+      if (Math.abs(row.y - y) > 31 || row.y - panel.y < 25 || panel.y + panel.height - row.y < 14)
+        continue
+      for (
+        let cx = row.first + Math.max(0, Math.ceil((x - span / 2 - 32 - row.first) / 40)) * 40;
+        cx <= Math.min(row.last, x + span / 2 + 32);
+        cx += 40
+      )
+        sites.push({ x: cx, y: row.y, panel })
+    }
+  }
+  let best: [BaseSite, BaseSite] | undefined
+  let distance = Infinity
+  for (const left of sites) {
+    const right = sites.find(
+      (b) => Math.abs(b.x - left.x - span) < 0.001 && Math.abs(b.y - left.y) < 0.001,
+    )
+    if (!right) continue
+    const d = Math.hypot(left.x + span / 2 - x, left.y - y)
+    if (d < distance && d <= 32) {
+      best = [left, right]
+      distance = d
+    }
+  }
+  return best ?? noBase(s, x, y)
+}
+
 export function baseSites(s: Numbers, x: number, y: number): BaseSite[] {
   const options: BaseSite[] = []
   for (const panel of panelLayout(s)) {

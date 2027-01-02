@@ -47,7 +47,18 @@ export function useModels(project: Project) {
     () =>
       [
         ...project.pieces.map((p) => ({ p, s: project.settings, sample: false })),
-        ...samples.map((p) => ({ p, s: standard, sample: true })),
+        ...samples.map((p) => ({
+          p,
+          s: {
+            ...standard,
+            skadis: project.settings.skadis,
+            feet: project.settings.feet,
+            inlineFeet: project.settings.inlineFeet,
+            sideGrip: project.settings.sideGrip,
+            directHooks: project.settings.directHooks,
+          },
+          sample: true,
+        })),
       ].map((e) => ({ ...e, key: designKey(e.p, e.s) })),
     [project],
   )

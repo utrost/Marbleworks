@@ -32,6 +32,7 @@ export function Thumbnail({
   kind: Kind
   rear?: 'seated' | 'lifted'
 }) {
+  const direct = g?.parts?.some((part) => part.label?.startsWith('V6 direct hook'))
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const c = ref.current,
@@ -48,7 +49,7 @@ export function Thumbnail({
           else if (base) at[2] = -12
           else if (!part.wallHardware) {
             at[1] = 12
-            at[2] = 16
+            at[2] = direct ? 0 : 16
           }
         }
         return { g: part, at, color: rear && base ? '#99a397' : colorFor(kind, part) }
@@ -95,7 +96,7 @@ export function Thumbnail({
     ctx.translate(((w - minX - maxX) * k) / 2, ((h - minY - maxY) * k) / 2)
     paint(ctx, items, cam, w, h)
     ctx.restore()
-  }, [g, kind, rear])
+  }, [g, kind, rear, direct])
   return rear ? (
     <canvas
       ref={ref}
@@ -104,8 +105,12 @@ export function Thumbnail({
       className="rear-grip"
       role="img"
       aria-label={
-        'Wall-facing side with ' +
-        (rear === 'lifted' ? 'element and keepers lifted' : 'buttons seated in forks')
+        direct
+          ? rear === 'lifted'
+            ? 'Rear sockets lifted off V6 hooks'
+            : 'Rear sockets seated on V6 hooks'
+          : 'Wall-facing side with ' +
+            (rear === 'lifted' ? 'element and keepers lifted' : 'buttons seated in forks')
       }
     />
   ) : (
@@ -721,7 +726,11 @@ export function Viewport({
               hardware &&
               sg.stations?.map((s, i) => (
                 <span key={i}>
-                  {label(selectedPiece, s.pivot, 'F' + (i + 1) + ' · ' + s.height + ' mm')}
+                  {label(
+                    selectedPiece,
+                    s.pivot,
+                    (project.settings.directHooks ? 'H' : 'F') + (i + 1) + ' · ' + s.height + ' mm',
+                  )}
                   {s.slots.map((v, j) => {
                     const [x, y] = screen(
                       cam,

@@ -11,6 +11,7 @@ import {
   type Port,
 } from './model'
 
+import { mountDirect } from './directMount'
 import { mountUniversal } from './feet'
 import { racePart } from './raceParts'
 
@@ -19,7 +20,12 @@ export function generate(api: ManifoldToplevel, p: Piece, settings: Numbers): Ge
     try {
       return generateOnRow(api, p, settings, lowerBy)
     } catch (error) {
-      if (!(error instanceof MountOverlap) || lowerBy === 40) throw error
+      if (
+        !(error instanceof MountOverlap) ||
+        lowerBy === 40 ||
+        (settings.directHooks && p.kind === 'straight')
+      )
+        throw error
     }
   }
   throw Error('No clear mounting row.')
@@ -377,15 +383,17 @@ function generateOnRow(
     let solid: Manifold
     let mounting: ReturnType<typeof mountUniversal> | undefined
     if (universalFeet(h)) {
-      mounting = mountUniversal(
-        c,
-        p,
-        h,
-        body,
-        anchor,
-        lowerBy,
-        extras.map((e) => e.solid),
-      )
+      mounting = h.directHooks
+        ? mountDirect(c, p, h, body, anchor, lowerBy)
+        : mountUniversal(
+            c,
+            p,
+            h,
+            body,
+            anchor,
+            lowerBy,
+            extras.map((e) => e.solid),
+          )
       solid = mounting.solid
       extras.push(...mounting.extras)
       if (flat) {
@@ -442,11 +450,18 @@ function generateOnRow(
         solid,
         printSolid: mounting?.printSolid,
         printFace:
-          mounting && p.kind === 'funnel' ? 'top' : flat && h.sideGrip ? 'bottom' : undefined,
+          mounting && p.kind === 'funnel'
+            ? 'top'
+            : flat && (h.sideGrip || h.directHooks)
+              ? 'bottom'
+              : undefined,
         componentKey: mounting
           ? flat
-            ? JSON.stringify([h.sideGrip ? 'side-straight' : 'straight', q.length, inner, t])
+            ? h.directHooks
+              ? JSON.stringify(['direct-straight', q.length, q.offset, h.marble, h.clearance, t])
+              : JSON.stringify([h.sideGrip ? 'side-straight' : 'straight', q.length, inner, t])
             : JSON.stringify([
+                ...(h.directHooks ? ['v6', p.x, p.y, mounting.stations.map((s) => s.slots)] : []),
                 h.sideGrip ?? 0,
                 p.kind,
                 p.direction,

@@ -380,7 +380,7 @@ export function piece(kind: Kind, x = 0, y = 0): Piece {
     overrides: {},
   }
 }
-export const blank = (): Project => ({
+export const blank = (mount: 'v6' | 'compact' = 'v6'): Project => ({
   version: 1,
   name: 'Untitled run',
   settings: {
@@ -392,6 +392,7 @@ export const blank = (): Project => ({
     feet: 1,
     inlineFeet: 1,
     sideGrip: 0,
+    directHooks: Number(mount === 'v6'),
     wallW: 760,
     wallH: 560,
   },
@@ -399,7 +400,7 @@ export const blank = (): Project => ({
   links: [],
 })
 export function example(): Project {
-  const p = blank()
+  const p = blank('compact')
   Object.assign(p.settings, { skadis: 0, wallW: 400, wallH: 270, releaseCount: 1 })
   p.name = 'Switchback Studio'
   const add = (
@@ -436,7 +437,7 @@ export interface FootStation {
   seat?: { side: 'left' | 'right'; offset: number }
   base: BaseAddress
   pivot: V3
-  slots: [V3, V3]
+  slots: V3[]
   height: number
   compact: boolean
   fixed: boolean
@@ -477,7 +478,7 @@ export interface Geometry {
 export const exits = (g?: Geometry): Port[] =>
   [g?.outlet, g?.alternate].filter((v): v is Port => !!v)
 export function raceExample(): Project {
-  const p = blank()
+  const p = blank('compact')
   p.settings.feet = 0
   p.name = 'Switchyard race'
   const gate = piece('turnout', 380, 380),
@@ -504,7 +505,7 @@ export function raceExample(): Project {
   return convertToFeet(p)
 }
 export function valleyExample(): Project {
-  const p = blank()
+  const p = blank('compact')
   p.name = 'Valley run'
   p.settings.releaseCount = 1
   let x = 112,
@@ -523,7 +524,7 @@ export function valleyExample(): Project {
   return p
 }
 export function rowExample(): Project {
-  const p = blank()
+  const p = blank('compact')
   p.name = 'Single-row run'
   p.settings.releaseCount = 1
   let x = 132,
@@ -543,7 +544,7 @@ export function rowExample(): Project {
   return p
 }
 export function pegRaceExample(): Project {
-  const p = blank()
+  const p = blank('compact')
   p.name = 'Pegboard Grand Prix'
   let x = 186,
     y = 330
@@ -559,7 +560,7 @@ export function pegRaceExample(): Project {
   return p
 }
 export function stuntExample(): Project {
-  const p = blank()
+  const p = blank('compact')
   p.name = 'Loop and letters'
   p.settings.releaseCount = 1
   const loop = piece('loop', 126, 422)
@@ -581,7 +582,7 @@ export function stuntExample(): Project {
   return p
 }
 export function feetExample(): Project {
-  const p = blank()
+  const p = blank('compact')
   p.name = 'Universal feet workshop'
   p.settings.releaseCount = 1
   const length = 200,
@@ -607,8 +608,20 @@ export function feetExample(): Project {
   ]
   return p
 }
-export function sideGripExample(): Project {
+export function directExample(): Project {
   const p = blank()
+  p.name = 'V6 direct-hook workshop'
+  p.settings.releaseCount = 1
+  const rail = piece('straight', 280, 263)
+  Object.assign(rail.shape, { length: 80, grade: 2.9 })
+  // Allow the tilted channel lips to clear the upright mouth of the tray.
+  const tray = piece('catch', 360.45, 258.83)
+  p.pieces = [rail, tray]
+  p.links = [{ from: rail.id, to: tray.id, drop: false }]
+  return p
+}
+export function sideGripExample(): Project {
+  const p = blank('compact')
   p.name = 'Wall-side clip trial'
   p.settings.sideGrip = 1
   p.settings.releaseCount = 1
@@ -627,7 +640,7 @@ export function panelExample(): Project {
   return p
 }
 export function mountingSettings(s: Numbers, skadis: number, feet: number): Numbers {
-  if (!skadis || !feet) s = { ...s, sideGrip: 0 }
+  if (!skadis || !feet) s = { ...s, sideGrip: 0, directHooks: 0 }
   if (!skadis) {
     const wallW = s.steelW ?? s.panelW,
       wallH = s.steelH ?? s.panelH
@@ -638,9 +651,14 @@ export function mountingSettings(s: Numbers, skadis: number, feet: number): Numb
   const panel: Numbers = s.steelW === undefined ? { panelW: s.wallW, panelH: s.wallH } : {}
   return sizeGrid({ ...s, ...panel, skadis, feet, steelW: s.wallW, steelH: s.wallH })
 }
-export function convertToFeet(project: Project, sideGrip = false): Project {
+export function convertToFeet(project: Project, sideGrip = false, direct = false): Project {
   const p = structuredClone(project)
-  p.settings = { ...mountingSettings(p.settings, 1, 1), inlineFeet: 1, sideGrip: Number(sideGrip) }
+  p.settings = {
+    ...mountingSettings(p.settings, 1, 1),
+    inlineFeet: 1,
+    sideGrip: Number(sideGrip),
+    directHooks: Number(direct),
+  }
   for (const a of p.pieces)
     if (!universalFeet(project.settings) && a.kind === 'straight') {
       a.shape.grade = Math.min(
@@ -658,7 +676,13 @@ export const designKey = (p: Piece, s: Numbers) =>
     p.direction,
     p.inward,
     universalFeet(s)
-      ? [1, s.inlineFeet ?? 0, s.sideGrip ?? 0, p.shape.grade ?? gradeField.initial]
+      ? [
+          1,
+          s.inlineFeet ?? 0,
+          s.sideGrip ?? 0,
+          s.directHooks ?? 0,
+          p.shape.grade ?? gradeField.initial,
+        ]
       : 0,
     s.skadis
       ? [p.x, p.y, s.wallW, s.wallH, ...[...boardFields, ...gridFields].map((f) => s[f.key])]
@@ -712,6 +736,7 @@ export function readProject(value: unknown): Project {
     feet: 0,
     inlineFeet: 0,
     sideGrip: 0,
+    directHooks: 0,
     ...p.settings,
   }
   const grid: Numbers = {
@@ -729,6 +754,9 @@ export function readProject(value: unknown): Project {
     ![0, 1].includes(p.settings.feet) ||
     ![0, 1].includes(p.settings.inlineFeet) ||
     ![0, 1].includes(p.settings.sideGrip) ||
+    ![0, 1].includes(p.settings.directHooks) ||
+    (p.settings.directHooks === 1 &&
+      (!universalFeet(p.settings) || p.settings.sideGrip !== 0 || !p.settings.inlineFeet)) ||
     (p.settings.sideGrip === 1 && (!universalFeet(p.settings) || p.settings.inlineFeet !== 1)) ||
     ![
       ...(p.settings.skadis ? allSettings.slice(2) : allSettings),

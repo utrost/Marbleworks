@@ -289,7 +289,11 @@ function feetArchive(
     const label =
       g.label === 'Track body'
         ? catalog[track.kind].name +
-          (p.settings.sideGrip ? ' with rear buttons' : ' with grip edge')
+          (p.settings.directHooks
+            ? ' with V6 sockets'
+            : p.settings.sideGrip
+              ? ' with rear buttons'
+              : ' with grip edge')
         : g.label!
     const name = String(++id).padStart(2, '0') + '-' + safe(label) + '.3mf'
     lines.push(qty + ' × ' + label + (mode === 'parts' ? ' — ' + name : ''))
@@ -308,20 +312,26 @@ function feetArchive(
           ' — ' +
           s.height +
           ' mm — ' +
-          (p.settings.sideGrip
+          (p.settings.directHooks
             ? s.fixed
-              ? 'locating fork + keeper'
-              : 'sliding fork + keeper'
-            : s.fixed
-              ? 'lock with wedge'
-              : 'sliding clip'),
+              ? 'locating socket'
+              : 'sliding socket'
+            : p.settings.sideGrip
+              ? s.fixed
+                ? 'locating fork + keeper'
+                : 'sliding fork + keeper'
+              : s.fixed
+                ? 'lock with wedge'
+                : 'sliding clip'),
       )
   }
   lines.push(
     '',
-    p.settings.sideGrip
-      ? 'Install the low-profile base and slide each foot onto its listed seat. Lower both rear buttons into the open forks. Press a keeper down over each fork until its side detents engage. Pull both keepers upward and lift the element free. Keep the sliding fork free to accommodate incline.'
-      : 'Seat both hooks and slide the foot socket onto the wall base. Slide the saddle onto the grip edge, then seat the journal in the foot. Push the tapered wedge under the flange of the fixed clip. Keep the sliding end free. Use removable supports where needed.',
+    p.settings.directHooks
+      ? 'Insert each V6 hook into its listed board slot and lower it into place. Press the rear sockets over the pins until they latch and bear on the support noses. Pinch the spring pins to release.'
+      : p.settings.sideGrip
+        ? 'Install the low-profile base and slide each foot onto its listed seat. Lower both rear buttons into the open forks. Press a keeper down over each fork until its side detents engage. Pull both keepers upward and lift the element free. Keep the sliding fork free to accommodate incline.'
+        : 'Seat both hooks and slide the foot socket onto the wall base. Slide the saddle onto the grip edge, then seat the journal in the foot. Push the tapered wedge under the flange of the fixed clip. Keep the sliding end free. Use removable supports where needed.',
     ...assemblyNotes(pieces),
   )
   files['parts-list.txt'] = strToU8(lines.join('\n'))

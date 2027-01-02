@@ -131,3 +131,25 @@ test('phone inspects the rear joint, runs the trial and downloads its fit kit', 
   await page.getByRole('button', { name: 'Release marble' }).tap()
   await expect(page.locator('.sim-info')).toContainText('Caught in tray', { timeout: 15000 })
 })
+
+test('phone inspects V6 sockets, downloads the reference pair and runs the workshop', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 665 })
+  await page.goto('./?example=v6')
+  await page.getByText('Workspace ready', { exact: true }).waitFor()
+  const views = page.getByRole('navigation', { name: 'Workspace views' })
+  await views.getByRole('button', { name: 'Inspector' }).tap()
+  await expect(page.getByRole('img', { name: 'Rear sockets lifted off V6 hooks' })).toBeVisible()
+  await page.getByRole('button', { name: 'Seated', exact: true }).tap()
+  await expect(page.getByRole('img', { name: 'Rear sockets seated on V6 hooks' })).toBeVisible()
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('link', { name: /Download V6 reference hooks/ }).tap(),
+  ])
+  expect(file.suggestedFilename()).toBe('direct-hook-v6-pair.3mf')
+  expect(await file.failure()).toBeNull()
+  await views.getByRole('button', { name: 'Wall' }).tap()
+  await page.getByRole('button', { name: 'Release marble' }).tap()
+  await expect(page.locator('.sim-info')).toContainText('Caught in tray', { timeout: 15000 })
+})
