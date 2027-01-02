@@ -25,7 +25,7 @@ api.setup()
 const mesh = (g: Geometry) =>
   new api.Manifold(new api.Mesh({ numProp: 3, vertProperties: g.vertices, triVerts: g.indices }))
 test('every element seats on the same keeper and lifts clear of its own feet', () => {
-  const s = { ...blank().settings, sideGrip: 1 }
+  const s = { ...blank('compact').settings, sideGrip: 1 }
   let common: Float32Array | undefined
   for (const kind of Object.keys(catalog) as Kind[]) {
     const g = generate(api, piece(kind, 300, 300), s)

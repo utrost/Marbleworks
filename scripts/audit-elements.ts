@@ -31,7 +31,7 @@ for (const kind of Object.keys(catalog) as Kind[]) {
   )
   if (items !== (models[a.id].parts?.length ?? 1)) throw Error(kind + ' lost print components')
   const g = models[a.id],
-    old = generate(api, a, { ...p.settings, inlineFeet: 0 })
+    old = generate(api, a, { ...p.settings, inlineFeet: 0, directHooks: 0 })
   const parts = g.parts!.map((g, i) => ({ ...a, id: String(i), g }))
   const clashes = intersecting(
     api,
@@ -69,7 +69,7 @@ const passive: Kind[] = [
 ]
 for (const kind of passive) {
   const p = blank()
-  Object.assign(p.settings, { skadis: 0, feet: 0, releaseCount: 1 })
+  Object.assign(p.settings, { skadis: 0, feet: 0, directHooks: 0, releaseCount: 1 })
   const a = piece(kind, 280, 340),
     g = generate(api, a, p.settings)
   const inlet = world(a, g.inlet!.pos),

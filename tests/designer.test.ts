@@ -160,7 +160,7 @@ for (const kind of Object.keys(catalog) as Kind[])
       }
   })
 test('Legacy SKÅDIS hooks register to real slot pairs; the removable pieces export independently', () => {
-  const p = blank()
+  const p = blank('compact')
   p.settings.feet = 0
   for (const kind of Object.keys(catalog) as Kind[]) {
     const a = piece(kind, 300, 300),
@@ -244,7 +244,7 @@ test('race flips its passive paddle twice and the two marbles settle in separate
   assert.equal(readProject(legacy).settings.skadis, 0)
 })
 test('default screw feeds an elevated catch tray through its printed discharge', async () => {
-  const p = blank()
+  const p = blank('compact')
   p.settings.releaseCount = 1
   const lift = piece('lift', 280, 250),
     g = generate(api, lift, p.settings),
@@ -268,7 +268,7 @@ test('default screw feeds an elevated catch tray through its printed discharge',
   }
 })
 test('bucket holds the first marble and tips under the second', async () => {
-  const p = blank(),
+  const p = blank('compact'),
     a = piece('bucket', 260, 260)
   p.pieces = [a]
   const sim = await simulate(p, modelsFor(p))
@@ -378,7 +378,7 @@ test('single, deduplicated and packed 3MF exports agree with the print geometry'
       makeExport('piece', { ...p, settings: { ...p.settings, bedX: 60, bedY: 60 } }, gs, repeat.id),
     /exceeds the build volume/,
   )
-  assert.throws(() => makeExport('plates', blank(), {}, ''), /Choose an element/)
+  assert.throws(() => makeExport('plates', blank('compact'), {}, ''), /Choose an element/)
 })
 
 test('Valley run transfers through the dip, lane shift and tunnel into the tray', async () => {
@@ -533,7 +533,7 @@ test('all twenty-six flip tiles export as distinct printable letters', () => {
 })
 
 test('universal feet register, separate, and hold each element on two grip clips', () => {
-  const p = blank()
+  const p = blank('compact')
   for (const kind of Object.keys(catalog) as Kind[]) {
     const track = piece(kind, 300, 300),
       g = generate(api, track, p.settings)
@@ -625,7 +625,7 @@ test('universal straight swaps physical feet, keeps a single print and rolls acr
 })
 
 test('panel grids migrate, round-trip and restart the stagger at every lower-left corner', () => {
-  const old = blank()
+  const old = blank('compact')
   for (const field of gridFields) delete old.settings[field.key]
   Object.assign(old.settings, { wallW: 709, wallH: 481, gridX: 13, gridY: 17 })
   const single = readProject(old).settings
@@ -732,7 +732,7 @@ test('two rails cross the panel seam on separate bases and export one rail desig
 
 test('compact carriers and legacy brackets relocate or report the inaccessible seam', () => {
   for (const feet of [0, 1]) {
-    const s = sizeGrid({ ...blank().settings, columns: 4, rows: 2, gapX: 10, gapY: 10, feet })
+    const s = sizeGrid({ ...blank('compact').settings, columns: 4, rows: 2, gapX: 10, gapY: 10, feet })
     const a = piece('straight', 741, 300)
     a.shape.length = 40
     const g = generate(api, a, s)
@@ -742,7 +742,7 @@ test('compact carriers and legacy brackets relocate or report the inaccessible s
     const [[left, y], [right]] = base.slots
     assert.ok(left >= 4.5 && right <= s.panelW - 4.5 && y >= 20 && y <= s.panelH - 5)
     const archive = unzipSync(
-      makeExport('parts', { ...blank(), settings: s, pieces: [a] }, { [a.id]: g }, '').bytes,
+      makeExport('parts', { ...blank('compact'), settings: s, pieces: [a] }, { [a.id]: g }, '').bytes,
     )
     assert.ok(
       strFromU8(archive['parts-list.txt']).includes(base.panel + ' · (' + left + ', ' + y + ')'),
@@ -757,7 +757,7 @@ test('compact carriers and legacy brackets relocate or report the inaccessible s
       for (const mode of ['piece', 'parts', 'plates'] as const)
         assert.throws(
           () =>
-            makeExport(mode, { ...blank(), settings: wide, pieces: [misplaced] }, {}, misplaced.id),
+            makeExport(mode, { ...blank('compact'), settings: wide, pieces: [misplaced] }, {}, misplaced.id),
           /geometry errors/,
         )
     }
@@ -786,7 +786,7 @@ test('D2 installation addresses use its own origin and survive switching wall sy
 })
 
 test('all compact mounts share a base and clip, and export separately from functional parts', () => {
-  const p = blank()
+  const p = blank('compact')
   const common = new Map<string, Float32Array>()
   for (const kind of Object.keys(catalog) as Kind[]) {
     const track = piece(kind, 300, 300)
@@ -847,7 +847,7 @@ test('old raised feet reopen and convert without changing a straight’s length 
 })
 
 test('maze rows provide two clear passages and alternate across the chamber', () => {
-  const p = blank(),
+  const p = blank('compact'),
     track = piece('pegmaze', 300, 300)
   for (const rows of [1, 3, 5]) {
     track.shape.rows = rows

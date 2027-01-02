@@ -46,6 +46,7 @@ import {
   pegRaceExample,
   stuntExample,
   feetExample,
+  directExample,
   gridFields,
   mountingSettings,
   panelExample,
@@ -86,6 +87,7 @@ import {
 import type { simulate } from './simulation'
 const exampleName = new URLSearchParams(location.search).get('example')
 const storage =
+  exampleName === 'v6' ||
   exampleName === 'sidegrip' ||
   exampleName === 'row' ||
   exampleName === 'panels' ||
@@ -107,7 +109,8 @@ function initial() {
   if (exampleName === 'stunts') return stuntExample()
   if (exampleName === 'grandprix') return pegRaceExample()
   if (exampleName === 'switchyard') return raceExample()
-  return exampleName === 'valley' ? valleyExample() : feetExample()
+  if (exampleName === 'feet') return feetExample()
+  return exampleName === 'valley' ? valleyExample() : directExample()
 }
 function Numeric({ f, value, change }: { f: Field; value: number; change: (v: number) => void }) {
   const [draft, setDraft] = useState(String(value))
@@ -181,17 +184,22 @@ function Dialog({
   )
 }
 function FeetConversion({
+  direct,
   sideGrip,
   original,
   apply,
   cancel,
 }: {
   sideGrip: boolean
+  direct: boolean
   original: Project
   apply: (p: Project) => void
   cancel: () => void
 }) {
-  const next = useMemo(() => convertToFeet(original, sideGrip), [original, sideGrip])
+  const next = useMemo(
+    () => convertToFeet(original, sideGrip, direct),
+    [original, sideGrip, direct],
+  )
   const { models, errors, failure, clashes, checked } = useModels(next)
   const ready = checked && next.pieces.every((a) => models[a.id] || errors[a.id])
   return (
@@ -234,7 +242,11 @@ function FeetConversion({
           disabled={!ready || !!failure || Object.keys(errors).length > 0}
           onClick={() => apply(next)}
         >
-          {sideGrip ? 'Apply wall-side clips' : 'Apply universal feet'}
+          {direct
+            ? 'Apply V6 direct hooks'
+            : sideGrip
+              ? 'Apply wall-side clips'
+              : 'Apply universal feet'}
         </button>
       </div>
     </div>
@@ -253,7 +265,9 @@ function App() {
     )
   const [search, find] = useState(''),
     [category, filter] = useState('All'),
-    [tab, setTab] = useState(exampleName === 'sidegrip' ? 'Mount' : 'Geometry'),
+    [tab, setTab] = useState(
+      exampleName === 'sidegrip' || exampleName === 'v6' ? 'Mount' : 'Geometry',
+    ),
     [modal, show] = useState(''),
     [menu, setMenu] = useState(false),
     [side, setSide] = useState(''),
@@ -702,6 +716,15 @@ function App() {
               <hr />
               <button
                 onClick={() => {
+                  show('Load V6 workshop')
+                  setMenu(false)
+                }}
+              >
+                <Route />
+                Load V6 workshop
+              </button>
+              <button
+                onClick={() => {
                   show('Load Switchyard race')
                   setMenu(false)
                 }}
@@ -1005,7 +1028,8 @@ function App() {
                             {g.incline?.toFixed(2)}° achieved ·{' '}
                             {Math.abs(g.stations[1].pivot[0] - g.stations[0].pivot[0]).toFixed(0)}{' '}
                             mm between supports ·{' '}
-                            {g.stations.map((s) => s.height + ' mm').join(' / ')} feet
+                            {g.stations.map((s) => s.height + ' mm').join(' / ')}{' '}
+                            {h.directHooks ? 'hooks' : 'feet'}
                           </p>
                         )}
                         {g?.parts?.[0] && (
@@ -1167,15 +1191,17 @@ function App() {
                     {universalFeet(h) ? (
                       <>
                         <p className="help">
-                          {h.sideGrip
-                            ? 'Lower the rear buttons into the feet and press a keeper onto each fork. Lift both keepers to remove the element.'
-                            : h.inlineFeet
-                              ? 'The track lifts off its grip clips. Both feet use the same clip and twin-seat base. The signed height is relative to the selected slot row.'
-                              : g?.stations?.[0]?.compact
-                                ? 'Compact twin carrier · the track is too short for two full hook bases at these grip locations. Swap risers individually.'
-                                : 'Separate two-hook bases, interchangeable feet and grip clips.'}
+                          {h.directHooks
+                            ? 'Seat each hook in its listed slot. Lower the rear sockets over both pairs of pins until they latch and rest on the support noses. Pinch the spring pins to lift the element off.'
+                            : h.sideGrip
+                              ? 'Lower the rear buttons into the feet and press a keeper onto each fork. Lift both keepers to remove the element.'
+                              : h.inlineFeet
+                                ? 'The track lifts off its grip clips. Both feet use the same clip and twin-seat base. The signed height is relative to the selected slot row.'
+                                : g?.stations?.[0]?.compact
+                                  ? 'Compact twin carrier · the track is too short for two full hook bases at these grip locations. Swap risers individually.'
+                                  : 'Separate two-hook bases, interchangeable feet and grip clips.'}
                         </p>
-                        {!!h.sideGrip && g && (
+                        {!!(h.directHooks || h.sideGrip) && g && (
                           <>
                             <Thumbnail kind={a.kind} g={g} rear={rear} />
                             <div className="segment" aria-label="Rear mounting view">
@@ -1194,14 +1220,19 @@ function App() {
                         )}
                         {g?.stations?.map((s, i) => (
                           <p key={i} className="help">
-                            Foot {i + 1} · {s.height} mm · reach {s.pivot[2].toFixed(1)} mm ·{' '}
-                            {h.sideGrip
+                            {h.directHooks ? 'Hook' : 'Foot'} {i + 1} · {s.height} mm · reach{' '}
+                            {s.pivot[2].toFixed(1)} mm ·{' '}
+                            {h.directHooks
                               ? s.fixed
-                                ? 'locating fork'
-                                : 'sliding fork'
-                              : s.fixed
-                                ? 'lock with wedge'
-                                : 'sliding end'}
+                                ? 'locating socket'
+                                : 'sliding socket'
+                              : h.sideGrip
+                                ? s.fixed
+                                  ? 'locating fork'
+                                  : 'sliding fork'
+                                : s.fixed
+                                  ? 'lock with wedge'
+                                  : 'sliding end'}
                             <br />
                             Panel {describeBase(s.base)} mm from lower left
                             {s.seat && (
@@ -1213,12 +1244,20 @@ function App() {
                           </p>
                         ))}
                         <a
-                          href={h.sideGrip ? './feet/wall-side-fit-kit.zip' : './feet/fit-kit.zip'}
+                          href={
+                            h.directHooks
+                              ? './feet/direct-hook-v6-pair.3mf'
+                              : h.sideGrip
+                                ? './feet/wall-side-fit-kit.zip'
+                                : './feet/fit-kit.zip'
+                          }
                           download
                         >
-                          {h.sideGrip
-                            ? 'Download wall-side fit kit'
-                            : 'Download the 0 / 3 / 6 mm fit kit'}
+                          {h.directHooks
+                            ? 'Download V6 reference hooks (0 + 2 mm)'
+                            : h.sideGrip
+                              ? 'Download wall-side fit kit'
+                              : 'Download the 0 / 3 / 6 mm fit kit'}
                         </a>
                       </>
                     ) : h.skadis ? (
@@ -1373,19 +1412,23 @@ function App() {
                   className="connect-list"
                   value={
                     universalFeet(project.settings)
-                      ? project.settings.sideGrip
-                        ? 'side'
-                        : project.settings.inlineFeet
-                          ? 'universal'
-                          : 'raised'
+                      ? project.settings.directHooks
+                        ? 'v6'
+                        : project.settings.sideGrip
+                          ? 'side'
+                          : project.settings.inlineFeet
+                            ? 'universal'
+                            : 'raised'
                       : String(project.settings.skadis)
                   }
                   onChange={(e) => {
-                    if (e.target.value === 'universal' || e.target.value === 'side') {
+                    if (['v6', 'universal', 'side'].includes(e.target.value)) {
                       show(
-                        e.target.value === 'side'
-                          ? 'Preview wall-side clips'
-                          : 'Preview universal feet',
+                        e.target.value === 'v6'
+                          ? 'Preview V6 direct hooks'
+                          : e.target.value === 'side'
+                            ? 'Preview wall-side clips'
+                            : 'Preview universal feet',
                       )
                       return
                     }
@@ -1396,6 +1439,7 @@ function App() {
                     }))
                   }}
                 >
+                  <option value="v6">SKÅDIS · V6 direct hooks</option>
                   <option value="side">SKÅDIS · wall-side clips (trial)</option>
                   <option value="universal">SKÅDIS · compact universal feet</option>
                   {universalFeet(project.settings) && !project.settings.inlineFeet && (
@@ -1448,8 +1492,13 @@ function App() {
                 Done
               </button>
             </div>
-          ) : modal === 'Preview universal feet' || modal === 'Preview wall-side clips' ? (
+          ) : [
+              'Preview V6 direct hooks',
+              'Preview universal feet',
+              'Preview wall-side clips',
+            ].includes(modal) ? (
             <FeetConversion
+              direct={modal === 'Preview V6 direct hooks'}
               sideGrip={modal === 'Preview wall-side clips'}
               original={project}
               apply={replace}
@@ -1474,9 +1523,11 @@ function App() {
                         [
                           'hardware',
                           'Mounts only',
-                          project.settings.sideGrip
-                            ? 'Bases, feet and top-release keepers'
-                            : 'Bases, feet, clips and locking wedges',
+                          project.settings.directHooks
+                            ? 'Two one-piece hooks with integral support noses'
+                            : project.settings.sideGrip
+                              ? 'Bases, feet and top-release keepers'
+                              : 'Bases, feet, clips and locking wedges',
                           Package,
                         ],
                       ] as const)
@@ -1587,23 +1638,25 @@ function App() {
                     replace(
                       modal === 'New blank wall'
                         ? blank()
-                        : modal === 'Load Switchyard race'
-                          ? raceExample()
-                          : modal === 'Load wall-side trial'
-                            ? sideGripExample()
-                            : modal === 'Load single-row run'
-                              ? rowExample()
-                              : modal === 'Load four-by-two wall'
-                                ? panelExample()
-                                : modal === 'Load feet workshop'
-                                  ? feetExample()
-                                  : modal === 'Load Loop and letters'
-                                    ? stuntExample()
-                                    : modal === 'Load Pegboard Grand Prix'
-                                      ? pegRaceExample()
-                                      : modal === 'Load Valley run'
-                                        ? valleyExample()
-                                        : example(),
+                        : modal === 'Load V6 workshop'
+                          ? directExample()
+                          : modal === 'Load Switchyard race'
+                            ? raceExample()
+                            : modal === 'Load wall-side trial'
+                              ? sideGripExample()
+                              : modal === 'Load single-row run'
+                                ? rowExample()
+                                : modal === 'Load four-by-two wall'
+                                  ? panelExample()
+                                  : modal === 'Load feet workshop'
+                                    ? feetExample()
+                                    : modal === 'Load Loop and letters'
+                                      ? stuntExample()
+                                      : modal === 'Load Pegboard Grand Prix'
+                                        ? pegRaceExample()
+                                        : modal === 'Load Valley run'
+                                          ? valleyExample()
+                                          : example(),
                     )
                   }
                 >
