@@ -53,8 +53,7 @@ Use two V6 hooks of different heights to set the slope. Reversing the incline sw
 | Control | Default | Range |
 | --- | ---: | ---: |
 | Length | 130 mm | 40–240 mm |
-| Vertical drop (magnetic or legacy mount) | 23 mm | 2–100 mm |
-| Requested incline (universal feet) | 3 ° | 0–25 ° |
+| Requested incline | 3 ° | 0–25 ° |
 | Wall offset | 28 mm | 12–240 mm |
 
 ### Drop chute

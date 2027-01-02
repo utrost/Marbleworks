@@ -42,17 +42,12 @@ import {
   raceExample,
   valleyExample,
   rowExample,
-  sideGripExample,
   pegRaceExample,
   stuntExample,
-  feetExample,
   directExample,
   gridFields,
-  mountingSettings,
   panelExample,
-  convertToFeet,
   gradeField,
-  universalFeet,
   boardFields,
   runFields,
   exits,
@@ -86,7 +81,7 @@ import {
 } from './export'
 import type { simulate } from './simulation'
 const exampleName = new URLSearchParams(location.search).get('example')
-const storage =
+const previousStorage =
   exampleName === 'v6' ||
   exampleName === 'sidegrip' ||
   exampleName === 'row' ||
@@ -98,18 +93,18 @@ const storage =
   exampleName === 'switchyard'
     ? 'marbleworks.' + exampleName + '.v1'
     : 'marbleworks.project.v1'
+const storage = previousStorage + '.direct-hooks'
 function initial() {
   try {
-    const raw = localStorage.getItem(storage)
+    const raw = localStorage.getItem(storage) ?? localStorage.getItem(previousStorage)
     if (raw) return readProject(JSON.parse(raw))
   } catch {}
-  if (exampleName === 'sidegrip') return sideGripExample()
+  if (exampleName === 'sidegrip' || exampleName === 'feet') return directExample()
   if (exampleName === 'row') return rowExample()
   if (exampleName === 'panels') return panelExample()
   if (exampleName === 'stunts') return stuntExample()
   if (exampleName === 'grandprix') return pegRaceExample()
   if (exampleName === 'switchyard') return raceExample()
-  if (exampleName === 'feet') return feetExample()
   return exampleName === 'valley' ? valleyExample() : directExample()
 }
 function Numeric({ f, value, change }: { f: Field; value: number; change: (v: number) => void }) {
@@ -181,75 +176,6 @@ function Dialog({
       </div>
       {children}
     </dialog>
-  )
-}
-function FeetConversion({
-  direct,
-  sideGrip,
-  original,
-  apply,
-  cancel,
-}: {
-  sideGrip: boolean
-  direct: boolean
-  original: Project
-  apply: (p: Project) => void
-  cancel: () => void
-}) {
-  const next = useMemo(
-    () => convertToFeet(original, sideGrip, direct),
-    [original, sideGrip, direct],
-  )
-  const { models, errors, failure, clashes, checked } = useModels(next)
-  const ready = checked && next.pieces.every((a) => models[a.id] || errors[a.id])
-  return (
-    <div className="dialog-body">
-      <p>Review the recalculated feet and connections before replacing this layout.</p>
-      {!ready && <p>Calculating supports…</p>}
-      {failure && <p className="warning">{failure}</p>}
-      {next.pieces.map((a, i) => (
-        <p key={a.id}>
-          {i + 1}. {catalog[a.kind].name} ·{' '}
-          {errors[a.id] ??
-            (models[a.id]?.stations?.map((s) => s.height + ' mm').join(' / ') || '…')}
-        </p>
-      ))}
-      {clashes.map(([a, b]) => (
-        <p className="warning" key={a + b}>
-          Overlapping mounts or elements · {next.pieces.findIndex((x) => x.id === a) + 1} /{' '}
-          {next.pieces.findIndex((x) => x.id === b) + 1}
-        </p>
-      ))}
-      {ready &&
-        next.links.map((l, i) => {
-          const a = next.pieces.find((p) => p.id === l.from)!,
-            b = next.pieces.find((p) => p.id === l.to)!
-          const fits =
-            models[a.id] &&
-            models[b.id] &&
-            aligned(a, models[a.id], b, models[b.id], l.drop, l.branch)
-          return (
-            <p key={i} className={fits ? 'help' : 'warning'}>
-              {next.pieces.indexOf(a) + 1} → {next.pieces.indexOf(b) + 1} ·{' '}
-              {fits ? 'Aligned' : 'Realignment required'}
-            </p>
-          )
-        })}
-      <div className="actions">
-        <button onClick={cancel}>Cancel</button>
-        <button
-          className="primary"
-          disabled={!ready || !!failure || Object.keys(errors).length > 0}
-          onClick={() => apply(next)}
-        >
-          {direct
-            ? 'Apply V6 direct hooks'
-            : sideGrip
-              ? 'Apply wall-side clips'
-              : 'Apply universal feet'}
-        </button>
-      </div>
-    </div>
   )
 }
 function App() {
@@ -656,8 +582,6 @@ function App() {
       />
     )
   const startExport = () => {
-    if (!universalFeet(project.settings) && (out === 'element' || out === 'hardware'))
-      setOut('piece')
     setExportError('')
     show('Export for printing')
   }
@@ -743,30 +667,12 @@ function App() {
               </button>
               <button
                 onClick={() => {
-                  show('Load wall-side trial')
-                  setMenu(false)
-                }}
-              >
-                <Route />
-                Load wall-side trial
-              </button>
-              <button
-                onClick={() => {
                   show('Load single-row run')
                   setMenu(false)
                 }}
               >
                 <Route />
                 Load single-row run
-              </button>
-              <button
-                onClick={() => {
-                  show('Load feet workshop')
-                  setMenu(false)
-                }}
-              >
-                <Route />
-                Load feet workshop
               </button>
               <button
                 onClick={() => {
@@ -1003,20 +909,14 @@ function App() {
               <div className="inspector-content" key={a.id}>
                 {errors[a.id] && <p className="warning">{errors[a.id]}</p>}
                 <div className="section-title">
-                  {tab === 'Geometry'
-                    ? 'Dimensions'
-                    : h.skadis
-                      ? 'SKÅDIS mounting'
-                      : 'Magnetic mounting'}
+                  {tab === 'Geometry' ? 'Dimensions' : 'SKÅDIS V6 mounting'}
                 </div>
                 {tab === 'Geometry' ? (
                   <>
                     {catalog[a.kind].fields
-                      .filter(
-                        (f) => !(universalFeet(h) && a.kind === 'straight' && f.key === 'fall'),
-                      )
+                      .filter((f) => !(a.kind === 'straight' && f.key === 'fall'))
                       .map(normalField)}
-                    {universalFeet(h) && a.kind === 'straight' && (
+                    {a.kind === 'straight' && (
                       <>
                         <Numeric
                           f={gradeField}
@@ -1028,8 +928,7 @@ function App() {
                             {g.incline?.toFixed(2)}° achieved ·{' '}
                             {Math.abs(g.stations[1].pivot[0] - g.stations[0].pivot[0]).toFixed(0)}{' '}
                             mm between supports ·{' '}
-                            {g.stations.map((s) => s.height + ' mm').join(' / ')}{' '}
-                            {h.directHooks ? 'hooks' : 'feet'}
+                            {g.stations.map((s) => s.height + ' mm').join(' / ')} hooks
                           </p>
                         )}
                         {g?.parts?.[0] && (
@@ -1055,15 +954,11 @@ function App() {
                       </>
                     )}
                     <div className="flip">
-                      <span>
-                        {universalFeet(h) && a.kind === 'straight'
-                          ? 'Reverse incline'
-                          : 'Travel direction'}
-                      </span>
+                      <span>{a.kind === 'straight' ? 'Reverse incline' : 'Travel direction'}</span>
                       <button
                         onClick={() => {
                           const direction = a.direction === 1 ? -1 : 1
-                          if (universalFeet(h) && a.kind === 'straight' && g?.outlet)
+                          if (a.kind === 'straight' && g?.outlet)
                             edit(sel, { direction, x: a.x + g.outlet.pos[0] })
                           else edit(sel, { direction })
                         }}
@@ -1188,117 +1083,39 @@ function App() {
                 ) : (
                   <>
                     {normalField(offsetField)}
-                    {universalFeet(h) ? (
+                    <p className="help">
+                      Seat each hook in its listed slot. Lower the rear sockets over both pairs of
+                      pins until they latch and rest on the support noses. Pinch the spring pins to
+                      lift the element off.
+                    </p>
+                    {g && (
                       <>
-                        <p className="help">
-                          {h.directHooks
-                            ? 'Seat each hook in its listed slot. Lower the rear sockets over both pairs of pins until they latch and rest on the support noses. Pinch the spring pins to lift the element off.'
-                            : h.sideGrip
-                              ? 'Lower the rear buttons into the feet and press a keeper onto each fork. Lift both keepers to remove the element.'
-                              : h.inlineFeet
-                                ? 'The track lifts off its grip clips. Both feet use the same clip and twin-seat base. The signed height is relative to the selected slot row.'
-                                : g?.stations?.[0]?.compact
-                                  ? 'Compact twin carrier · the track is too short for two full hook bases at these grip locations. Swap risers individually.'
-                                  : 'Separate two-hook bases, interchangeable feet and grip clips.'}
-                        </p>
-                        {!!(h.directHooks || h.sideGrip) && g && (
-                          <>
-                            <Thumbnail kind={a.kind} g={g} rear={rear} />
-                            <div className="segment" aria-label="Rear mounting view">
-                              {(['seated', 'lifted'] as const).map((v) => (
-                                <button
-                                  key={v}
-                                  className={rear === v ? 'active' : ''}
-                                  aria-pressed={rear === v}
-                                  onClick={() => setRear(v)}
-                                >
-                                  {v === 'seated' ? 'Seated' : 'Lifted off'}
-                                </button>
-                              ))}
-                            </div>
-                          </>
-                        )}
-                        {g?.stations?.map((s, i) => (
-                          <p key={i} className="help">
-                            {h.directHooks ? 'Hook' : 'Foot'} {i + 1} · {s.height} mm · reach{' '}
-                            {s.pivot[2].toFixed(1)} mm ·{' '}
-                            {h.directHooks
-                              ? s.fixed
-                                ? 'locating socket'
-                                : 'sliding socket'
-                              : h.sideGrip
-                                ? s.fixed
-                                  ? 'locating fork'
-                                  : 'sliding fork'
-                                : s.fixed
-                                  ? 'lock with wedge'
-                                  : 'sliding end'}
-                            <br />
-                            Panel {describeBase(s.base)} mm from lower left
-                            {s.seat && (
-                              <>
-                                {' '}
-                                · {s.seat.side} seat · foot X {s.seat.offset} mm
-                              </>
-                            )}
-                          </p>
-                        ))}
-                        <a
-                          href={
-                            h.directHooks
-                              ? './feet/direct-hook-v6-pair.3mf'
-                              : h.sideGrip
-                                ? './feet/wall-side-fit-kit.zip'
-                                : './feet/fit-kit.zip'
-                          }
-                          download
-                        >
-                          {h.directHooks
-                            ? 'Download V6 reference hooks (0 + 2 mm)'
-                            : h.sideGrip
-                              ? 'Download wall-side fit kit'
-                              : 'Download the 0 / 3 / 6 mm fit kit'}
-                        </a>
-                      </>
-                    ) : h.skadis ? (
-                      <>
-                        <p className="help">
-                          {g?.legacyBase && (
-                            <>
-                              Panel {describeBase(g.legacyBase)} mm from lower left.
-                              <br />
-                            </>
-                          )}
-                          The bracket seats in two adjacent slots. Slide the track down onto its
-                          rail. Moving the track recalculates its support to keep the hooks on the
-                          grid.
-                        </p>
-                        <button
-                          className="small-btn"
-                          disabled={!g}
-                          onClick={() => {
-                            const bracket = g?.parts?.find((s) => s.label?.includes('SKÅDIS'))
-                            if (bracket) {
-                              try {
-                                const file = makeExport('piece', project, { [a.id]: bracket }, a.id)
-                                download('skadis-fit-bracket.3mf', file.bytes)
-                              } catch (e) {
-                                notify((e as Error).message)
-                              }
-                            }
-                          }}
-                        >
-                          Download test bracket
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        {physical.slice(4).map(hardwareField)}
-                        <p className="help">
-                          Glue disc magnets into the rear pockets after printing.
-                        </p>
+                        <Thumbnail kind={a.kind} g={g} rear={rear} />
+                        <div className="segment" aria-label="Rear mounting view">
+                          {(['seated', 'lifted'] as const).map((v) => (
+                            <button
+                              key={v}
+                              className={rear === v ? 'active' : ''}
+                              aria-pressed={rear === v}
+                              onClick={() => setRear(v)}
+                            >
+                              {v === 'seated' ? 'Seated' : 'Lifted off'}
+                            </button>
+                          ))}
+                        </div>
                       </>
                     )}
+                    {g?.stations?.map((s, i) => (
+                      <p key={i} className="help">
+                        Hook {i + 1} · {s.height} mm · reach {s.pivot[2].toFixed(1)} mm ·{' '}
+                        {s.fixed ? 'locating socket' : 'sliding socket'}
+                        <br />
+                        Panel {describeBase(s.base)} mm from lower left
+                      </p>
+                    ))}
+                    <a href="./feet/direct-hook-v6-pair.3mf" download>
+                      Download V6 reference hooks (0 + 2 mm)
+                    </a>
                   </>
                 )}
                 <div className="section-title print-title">
@@ -1317,11 +1134,7 @@ function App() {
                 </div>
                 <div className="stat">
                   <span>Mount</span>
-                  <strong>
-                    {h.skadis
-                      ? 'Two-hook bracket'
-                      : h.count + ' × Ø' + h.magnet + ' × ' + h.magnetDepth + ' mm'}
-                  </strong>
+                  <strong>2 × V6 direct hook</strong>
                 </div>
                 <div className="stat">
                   <span>Orientation</span>
@@ -1406,64 +1219,14 @@ function App() {
                   onChange={(e) => setProject((p) => ({ ...p, name: e.target.value }))}
                 />
               </label>
-              <label className="name-field">
-                Mounting system
-                <select
-                  className="connect-list"
-                  value={
-                    universalFeet(project.settings)
-                      ? project.settings.directHooks
-                        ? 'v6'
-                        : project.settings.sideGrip
-                          ? 'side'
-                          : project.settings.inlineFeet
-                            ? 'universal'
-                            : 'raised'
-                      : String(project.settings.skadis)
-                  }
-                  onChange={(e) => {
-                    if (['v6', 'universal', 'side'].includes(e.target.value)) {
-                      show(
-                        e.target.value === 'v6'
-                          ? 'Preview V6 direct hooks'
-                          : e.target.value === 'side'
-                            ? 'Preview wall-side clips'
-                            : 'Preview universal feet',
-                      )
-                      return
-                    }
-                    const skadis = Number(e.target.value)
-                    setProject((p) => ({
-                      ...p,
-                      settings: mountingSettings(p.settings, skadis, 0),
-                    }))
-                  }}
-                >
-                  <option value="v6">SKÅDIS · V6 direct hooks</option>
-                  <option value="side">SKÅDIS · wall-side clips (trial)</option>
-                  <option value="universal">SKÅDIS · compact universal feet</option>
-                  {universalFeet(project.settings) && !project.settings.inlineFeet && (
-                    <option value="raised">SKÅDIS · original raised feet</option>
-                  )}
-                  <option value={1}>SKÅDIS · legacy bracket</option>
-                  <option value={0}>Magnets on steel</option>
-                </select>
-              </label>
+              <p className="help">Mounting system · SKÅDIS V6 direct hooks</p>
               {[
-                ...(project.settings.skadis
-                  ? [
-                      ['Panel layout', gridFields],
-                      ['Printer', dimensions.slice(2)],
-                    ]
-                  : [['Wall & printer', dimensions]]),
+                ['Panel layout', gridFields],
+                ['Printer', dimensions.slice(2)],
                 ['Plate packing', packingFields],
                 ['Marble simulation', runFields],
-                ...(project.settings.skadis
-                  ? [
-                      ['Board fit', boardFields],
-                      ['Track profile', physical.slice(0, 4)],
-                    ]
-                  : [['Track & magnets', physical]]),
+                ['Board fit', boardFields],
+                ['Track profile', physical.slice(0, 4)],
               ].map(([label, fields]) => (
                 <section key={String(label)}>
                   <h3>{String(label)}</h3>
@@ -1492,18 +1255,6 @@ function App() {
                 Done
               </button>
             </div>
-          ) : [
-              'Preview V6 direct hooks',
-              'Preview universal feet',
-              'Preview wall-side clips',
-            ].includes(modal) ? (
-            <FeetConversion
-              direct={modal === 'Preview V6 direct hooks'}
-              sideGrip={modal === 'Preview wall-side clips'}
-              original={project}
-              apply={replace}
-              cancel={() => show('Project settings')}
-            />
           ) : modal === 'Export for printing' ? (
             <div className="dialog-body">
               <p className="intro">Choose the files for your slicer.</p>
@@ -1517,21 +1268,8 @@ function App() {
                       : 'Select a piece first',
                     Box,
                   ],
-                  ...(universalFeet(project.settings)
-                    ? ([
-                        ['element', 'Element without mounts', 'Track and moving parts', Box],
-                        [
-                          'hardware',
-                          'Mounts only',
-                          project.settings.directHooks
-                            ? 'Two one-piece hooks with integral support noses'
-                            : project.settings.sideGrip
-                              ? 'Bases, feet and top-release keepers'
-                              : 'Bases, feet, clips and locking wedges',
-                          Package,
-                        ],
-                      ] as const)
-                    : []),
+                  ['element', 'Element without mounts', 'Track and moving parts', Box],
+                  ['hardware', 'Mounts only', 'Two V6 direct hooks', Package],
                   [
                     'parts',
                     'Individual designs',
@@ -1642,21 +1380,17 @@ function App() {
                           ? directExample()
                           : modal === 'Load Switchyard race'
                             ? raceExample()
-                            : modal === 'Load wall-side trial'
-                              ? sideGripExample()
-                              : modal === 'Load single-row run'
-                                ? rowExample()
-                                : modal === 'Load four-by-two wall'
-                                  ? panelExample()
-                                  : modal === 'Load feet workshop'
-                                    ? feetExample()
-                                    : modal === 'Load Loop and letters'
-                                      ? stuntExample()
-                                      : modal === 'Load Pegboard Grand Prix'
-                                        ? pegRaceExample()
-                                        : modal === 'Load Valley run'
-                                          ? valleyExample()
-                                          : example(),
+                            : modal === 'Load single-row run'
+                              ? rowExample()
+                              : modal === 'Load four-by-two wall'
+                                ? panelExample()
+                                : modal === 'Load Loop and letters'
+                                  ? stuntExample()
+                                  : modal === 'Load Pegboard Grand Prix'
+                                    ? pegRaceExample()
+                                    : modal === 'Load Valley run'
+                                      ? valleyExample()
+                                      : example(),
                     )
                   }
                 >

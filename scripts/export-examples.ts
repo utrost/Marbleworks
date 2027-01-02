@@ -14,7 +14,7 @@ function writeExample(folder: string, project: Project, ids: string[], wholeRun 
     .filter((p) => ids.includes(p.kind))
     .map((p) => makeExport('piece', project, models, p.id))
   if (wholeRun) files.push(makeExport('plates', project, models, ''))
-  for (const { name, bytes } of files) writeFileSync('public/' + folder + '/' + name, bytes)
+  for (const { name, bytes } of files) writeFileSync('static/' + folder + '/' + name, bytes)
 }
 writeExample('grandprix', pegRaceExample(), ['gridgate', 'pegmaze', 'finishflag'])
 writeExample('valley', valleyExample(), ['valley', 'laneshift', 'tunnel'], false)

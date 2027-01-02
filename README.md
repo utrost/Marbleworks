@@ -1,6 +1,6 @@
 # Marbleworks
 
-Design a wall-mounted marble run, watch a marble try it, and download the parts for your 3D printer. The designer runs in your browser and supports IKEA SKÅDIS boards and magnetic steel walls.
+Design a wall-mounted marble run, watch a marble try it, and download the parts for your 3D printer. The designer runs in your browser and mounts every element on IKEA SKÅDIS boards with V6 direct hooks.
 
 [Open the designer](https://utrost.github.io/Marbleworks/) · [Browse the 24 elements](docs/elements/README.md) · [Read the specification](docs/SPECIFICATION.md)
 
@@ -39,10 +39,8 @@ The browser autosaves changes on this device. Choose **Save project file** and s
 | Open | What to try |
 | --- | --- |
 | [V6 direct-hook workshop](https://utrost.github.io/Marbleworks/?example=v6) | Inspect the rail sockets, exchange hook heights and release a marble. |
-| [Earlier universal feet workshop](https://utrost.github.io/Marbleworks/?example=feet) | Reverse an incline and inspect the support heights. |
 | [4 × 2 wall](https://utrost.github.io/Marbleworks/?example=panels) | Follow the straight across A1 and B1. Tap a panel label to zoom and inspect its slots. |
 | [Switchyard race](https://utrost.github.io/Marbleworks/?example=switchyard) | Release two marbles through an alternating turnout into separate catch trays. |
-| [Wall-side clip trial](https://utrost.github.io/Marbleworks/?example=sidegrip) | Inspect the wall-facing buttons in **Inspector → Mount**, then try the [80 mm rail and two-foot fit kit](https://utrost.github.io/Marbleworks/feet/wall-side-fit-kit.zip). |
 | [Single-row run](https://utrost.github.io/Marbleworks/?example=row) | A start cup, lane shift, arch tunnel and catch tray use the same slot row. [Download the packed plates](https://utrost.github.io/Marbleworks/feet/single-row-run-plates.zip). |
 | [Pegboard Grand Prix](https://utrost.github.io/Marbleworks/?example=grandprix) | Lift the simulated starting gate and see which lane latches the finish flag. |
 | [Loop and letters](https://utrost.github.io/Marbleworks/?example=stunts) | Follow a marble around the loop, through a pocket wheel and past a hinged letter tile. |

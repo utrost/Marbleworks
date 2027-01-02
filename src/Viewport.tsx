@@ -17,7 +17,6 @@ import {
 import { buffer, cameraAt, paint, screen } from './render'
 
 function colorFor(kind: Kind, part: Geometry) {
-  if (part.label === 'Top-release keeper') return '#578aca'
   if (part.wallHardware) return '#718079'
   if (part.motion || (kind === 'pegmaze' && part.label?.startsWith('Removable peg')))
     return '#da813b'
@@ -32,7 +31,6 @@ export function Thumbnail({
   kind: Kind
   rear?: 'seated' | 'lifted'
 }) {
-  const direct = g?.parts?.some((part) => part.label?.startsWith('V6 direct hook'))
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const c = ref.current,
@@ -41,18 +39,8 @@ export function Thumbnail({
     const items = (g.parts ?? [g])
       .filter((part) => rear || !part.wallHardware)
       .map((part) => {
-        const cap = part.label === 'Top-release keeper'
-        const base = part.label === 'Low-profile twin-seat base'
-        const at: V3 = [0, 0, 0]
-        if (rear === 'lifted') {
-          if (cap) at[1] = 47
-          else if (base) at[2] = -12
-          else if (!part.wallHardware) {
-            at[1] = 12
-            at[2] = direct ? 0 : 16
-          }
-        }
-        return { g: part, at, color: rear && base ? '#99a397' : colorFor(kind, part) }
+        const at: V3 = [0, rear === 'lifted' && !part.wallHardware ? 12 : 0, 0]
+        return { g: part, at, color: colorFor(kind, part) }
       })
     const w = c.width,
       h = c.height
@@ -96,7 +84,7 @@ export function Thumbnail({
     ctx.translate(((w - minX - maxX) * k) / 2, ((h - minY - maxY) * k) / 2)
     paint(ctx, items, cam, w, h)
     ctx.restore()
-  }, [g, kind, rear, direct])
+  }, [g, kind, rear])
   return rear ? (
     <canvas
       ref={ref}
@@ -105,12 +93,7 @@ export function Thumbnail({
       className="rear-grip"
       role="img"
       aria-label={
-        direct
-          ? rear === 'lifted'
-            ? 'Rear sockets lifted off V6 hooks'
-            : 'Rear sockets seated on V6 hooks'
-          : 'Wall-facing side with ' +
-            (rear === 'lifted' ? 'element and keepers lifted' : 'buttons seated in forks')
+        rear === 'lifted' ? 'Rear sockets lifted off V6 hooks' : 'Rear sockets seated on V6 hooks'
       }
     />
   ) : (
@@ -640,8 +623,7 @@ export function Viewport({
         <div>
           <h2>Wall layout</h2>
           <small>
-            {wallW} × {wallH} mm <b>·</b>{' '}
-            {project.settings.skadis ? 'SKÅDIS pegboard' : 'Steel wall'}
+            {wallW} × {wallH} mm <b>·</b> SKÅDIS pegboard
           </small>
         </div>
         <div className="segment">
@@ -726,11 +708,7 @@ export function Viewport({
               hardware &&
               sg.stations?.map((s, i) => (
                 <span key={i}>
-                  {label(
-                    selectedPiece,
-                    s.pivot,
-                    (project.settings.directHooks ? 'H' : 'F') + (i + 1) + ' · ' + s.height + ' mm',
-                  )}
+                  {label(selectedPiece, s.pivot, 'H' + (i + 1) + ' · ' + s.height + ' mm')}
                   {s.slots.map((v, j) => {
                     const [x, y] = screen(
                       cam,
