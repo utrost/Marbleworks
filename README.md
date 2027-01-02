@@ -32,7 +32,7 @@ The element library shows the functional pieces on their own. Use **Mounts** on 
 
 ### Four connected rails on one print plate
 
-[Download the two-colour V6 plate](https://utrost.github.io/Marbleworks/feet/v6-four-rails-two-colour.3mf). It contains four identical 80 mm rails and one hook of each height from 0 to 14 mm in 2 mm steps, arranged for a 220 × 220 mm bed. Open the 3MF as a project in OrcaSlicer and select your printer profile. Filament 1 prints the rails and hook bodies. Filament 2 prints the flush height numerals on the exposed side of each hook. Preview both colours before printing.
+[Download the two-colour V6 plate](https://utrost.github.io/Marbleworks/feet/v6-four-rails-two-colour.3mf). It contains four identical 80 mm rails and one hook of each height from 0 to 14 mm in 2 mm steps, arranged for a 220 × 220 mm bed. Open the 3MF as a project in OrcaSlicer and select your printer profile. Load black in filament slot 1 for the rails and flush height numerals. Load white in slot 2 for the hook bodies. Preview both colours before printing.
 
 Use eight consecutive slots on one horizontal row, 40 mm apart. From the inlet, mount the hooks in pairs **14/12 → 10/8 → 6/4 → 2/0 mm**, with one rail per pair. This makes a continuous 320 mm run at about 2.86°. The taller hooks have been checked against the sockets in CAD and await a physical load test.
 

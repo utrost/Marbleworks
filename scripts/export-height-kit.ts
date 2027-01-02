@@ -18,7 +18,9 @@ const model = generate(api, rail, project.settings)
 const body = model.parts![0]
 const printRail = pack(project, [rail], { [rail.id]: body })[0][0].g
 const heights = [14, 12, 10, 8, 6, 4, 2, 0]
-const colors = ['#41474B', '#FFFFFF']
+const colors = ['#000000', '#FFFFFF']
+const black = 1
+const white = 2
 const resources: string[] = []
 const items: string[] = []
 const settings: string[] = []
@@ -72,7 +74,7 @@ function place(
   )
   const meta = (key: string, value: number | string) => `<metadata key="${key}" value="${value}"/>`
   settings.push(
-    `<object id="${id}">${meta('name', name)}${meta('extruder', 1)}${parts.map((p) => `<part id="${p.id}" subtype="normal_part">${meta('name', p.name)}${meta('extruder', p.filament)}</part>`).join('')}</object>`,
+    `<object id="${id}">${meta('name', name)}${meta('extruder', parts[0].filament)}${parts.map((p) => `<part id="${p.id}" subtype="normal_part">${meta('name', p.name)}${meta('extruder', p.filament)}</part>`).join('')}</object>`,
   )
   instances.push(
     `<model_instance>${meta('object_id', id)}${meta('instance_id', 0)}${meta('identify_id', items.length)}</model_instance>`,
@@ -123,7 +125,7 @@ for (let i = 0; i < 4; i++) {
   const name = '80 mm rail ' + (i + 1)
   place(
     name,
-    [meshResource(name, printRail, 1)],
+    [meshResource(name, printRail, black)],
     printRail.min,
     printRail.max,
     24 + 88 * (i % 2),
@@ -149,8 +151,8 @@ for (const [i, height] of heights.entries()) {
   assert.equal(cut.decompose().length, 1)
   assert.ok(Math.abs(cut.volume() + ink.volume() - hook.volume()) < 1e-4)
   const parts = [
-    meshResource('Hook body ' + height + ' mm', manifoldMesh(cut), 1),
-    meshResource('Mark ' + height + ' mm', manifoldMesh(ink), 2),
+    meshResource('Hook body ' + height + ' mm', manifoldMesh(cut), white),
+    meshResource('Mark ' + height + ' mm', manifoldMesh(ink), black),
   ]
   const { min, max } = hook.boundingBox()
   place(
@@ -189,7 +191,7 @@ for (const [i, height] of heights.entries()) {
 const xml = '<?xml version="1.0" encoding="UTF-8"?>'
 const modelXML =
   xml +
-  `<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021"><metadata name="BambuStudio:3mfVersion">1</metadata><metadata name="Title">Marbleworks V6 - four rails, eight marked hooks</metadata><resources><basematerials id="1"><base name="Body" displaycolor="${colors[0]}FF"/><base name="Height" displaycolor="${colors[1]}FF"/></basematerials>${resources.join('')}</resources><build>${items.join('')}</build></model>`
+  `<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021"><metadata name="BambuStudio:3mfVersion">1</metadata><metadata name="Title">Marbleworks V6 - four rails, eight marked hooks</metadata><resources><basematerials id="1"><base name="Black - rails and height marks" displaycolor="${colors[0]}FF"/><base name="White - hook bodies" displaycolor="${colors[1]}FF"/></basematerials>${resources.join('')}</resources><build>${items.join('')}</build></model>`
 const plateSettings =
   xml +
   `<config>${settings.join('')}<plate><metadata key="plater_id" value="1"/>${instances.join('')}</plate></config>`
