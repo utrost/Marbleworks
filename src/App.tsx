@@ -1121,6 +1121,11 @@ function App() {
                         Download four rails + eight height-marked hooks (two-colour 3MF)
                       </a>
                     </p>
+                    <p>
+                      <a href="./feet/v6-four-rails-catch-tray.3mf" download>
+                        Download four rails + catch tray and ten hooks (two-colour 3MF)
+                      </a>
+                    </p>
                   </>
                 )}
                 <div className="section-title print-title">

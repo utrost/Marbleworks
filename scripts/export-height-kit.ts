@@ -1,4 +1,4 @@
-// Regenerate the four-rail plate with: npx tsx scripts/export-height-kit.ts
+// Regenerate with npx tsx scripts/export-height-kit.ts. Add --tray for the catch tray plate.
 import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import Module, { type Manifold } from 'manifold-3d'
@@ -12,6 +12,7 @@ import { directHook, ledge, pinWidth } from '../src/directHook'
 const api = await Module()
 api.setup()
 const c = tooling(api, (m) => m)
+const withTray = process.argv.includes('--tray')
 const project = directExample()
 const rail = project.pieces[0]
 const model = generate(api, rail, project.settings)
@@ -58,6 +59,7 @@ function place(
   max: V3,
   x: number,
   y: number,
+  supports = false,
 ) {
   const id = nextID++
   const w = max[0] - min[0],
@@ -74,7 +76,7 @@ function place(
   )
   const meta = (key: string, value: number | string) => `<metadata key="${key}" value="${value}"/>`
   settings.push(
-    `<object id="${id}">${meta('name', name)}${meta('extruder', parts[0].filament)}${parts.map((p) => `<part id="${p.id}" subtype="normal_part">${meta('name', p.name)}${meta('extruder', p.filament)}</part>`).join('')}</object>`,
+    `<object id="${id}">${meta('name', name)}${meta('extruder', parts[0].filament)}${supports ? meta('enable_support', 1) : ''}${parts.map((p) => `<part id="${p.id}" subtype="normal_part">${meta('name', p.name)}${meta('extruder', p.filament)}</part>`).join('')}</object>`,
   )
   instances.push(
     `<model_instance>${meta('object_id', id)}${meta('instance_id', 0)}${meta('identify_id', items.length)}</model_instance>`,
@@ -142,7 +144,32 @@ for (let i = 0; i < 4; i++) {
   }
   mountedRails.push(installed)
 }
-for (const [i, height] of heights.entries()) {
+const tray = project.pieces[1]
+const trayModel = withTray ? generate(api, tray, project.settings) : undefined
+if (trayModel) {
+  const trayBody = trayModel.parts![0]
+  const solid = new api.Manifold(
+    new api.Mesh({
+      numProp: 3,
+      vertProperties: trayBody.vertices,
+      triVerts: trayBody.indices,
+    }),
+  )
+  // The closed end gives the tray a broad flat base during printing.
+  const upright = solid.rotate([0, 90, 0])
+  const { min, max } = upright.boundingBox()
+  place(
+    'Catch tray',
+    [meshResource('Catch tray', manifoldMesh(upright), black)],
+    min,
+    max,
+    167,
+    99,
+    true,
+  )
+}
+const allHeights = heights.concat(trayModel?.stations?.map((s) => s.height) ?? [])
+for (const [i, height] of allHeights.entries()) {
   const { panel, hookFit } = project.settings
   const hook = directHook(c, height, panel, hookFit)
   const ink = inlay(height)
@@ -156,15 +183,19 @@ for (const [i, height] of heights.entries()) {
   ]
   const { min, max } = hook.boundingBox()
   place(
-    'V6 hook ' + height + ' mm',
+    (i < heights.length ? 'V6 hook ' : 'Catch tray hook ' + (i - heights.length + 1) + ' - ') +
+      height +
+      ' mm',
     parts,
     min,
     max,
-    24 + 35 * (i % 4),
-    98 + 52 * Math.floor(i / 4),
+    withTray ? 9 + 31.7 * (i % 5) : 24 + 35 * (i % 4),
+    98 + 52 * Math.floor(i / (withTray ? 5 : 4)),
   )
 
-  // Seat every hook in the same slot row. Check nose bearing, spring
+  if (i >= heights.length) continue
+
+  // Seat every rail hook in the same slot row. Check nose bearing, spring
   // retention and released travel against the actual inclined rail.
   const row = Math.floor(i / 2),
     station = model.stations![i % 2]
@@ -191,7 +222,7 @@ for (const [i, height] of heights.entries()) {
 const xml = '<?xml version="1.0" encoding="UTF-8"?>'
 const modelXML =
   xml +
-  `<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021"><metadata name="BambuStudio:3mfVersion">1</metadata><metadata name="Title">Marbleworks V6 - four rails, eight marked hooks</metadata><resources><basematerials id="1"><base name="Black - rails and height marks" displaycolor="${colors[0]}FF"/><base name="White - hook bodies" displaycolor="${colors[1]}FF"/></basematerials>${resources.join('')}</resources><build>${items.join('')}</build></model>`
+  `<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021"><metadata name="BambuStudio:3mfVersion">1</metadata><metadata name="Title">Marbleworks V6 - four rails, ${withTray ? 'catch tray and ten' : 'eight'} marked hooks</metadata><resources><basematerials id="1"><base name="Black - rails and height marks" displaycolor="${colors[0]}FF"/><base name="White - hook bodies" displaycolor="${colors[1]}FF"/></basematerials>${resources.join('')}</resources><build>${items.join('')}</build></model>`
 const plateSettings =
   xml +
   `<config>${settings.join('')}<plate><metadata key="plater_id" value="1"/>${instances.join('')}</plate></config>`
@@ -220,7 +251,9 @@ const files = {
   }),
 }
 writeFileSync(
-  'static/feet/v6-four-rails-two-colour.3mf',
+  withTray
+    ? 'static/feet/v6-four-rails-catch-tray.3mf'
+    : 'static/feet/v6-four-rails-two-colour.3mf',
   zipSync(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, strToU8(v)])), {
     level: 6,
     mtime: new Date(2026, 0, 1),

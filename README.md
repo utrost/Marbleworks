@@ -36,6 +36,8 @@ The element library shows the functional pieces on their own. Use **Mounts** on 
 
 Use eight consecutive slots on one horizontal row, 40 mm apart. From the inlet, mount the hooks in pairs **14/12 → 10/8 → 6/4 → 2/0 mm**, with one rail per pair. This makes a continuous 320 mm run at about 2.86°. The taller hooks have been checked against the sockets in CAD and await a physical load test.
 
+[Download the plate with a catch tray](https://utrost.github.io/Marbleworks/feet/v6-four-rails-catch-tray.3mf) for the same run with a black catch tray and two additional white 0 mm hooks. All 15 parts fit on one 220 × 220 mm plate. The tray prints on its closed end with local supports. For a run to the right, place the first tray hook 20 mm to the right and 20 mm below the last rail hook, then the second tray hook 40 mm farther right on that same row.
+
 The V6 straight and hook fit was accepted in a physical trial. The other element families have been checked digitally with the same socket interface.
 
 The browser autosaves changes on this device. Choose **Save project file** and share the JSON to give someone your editable layout. Example links open that example’s own browser save.
